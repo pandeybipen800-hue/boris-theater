@@ -2,43 +2,62 @@
 <html lang="en">
     <head>
         <meta charset="UTF-8">
-        <title>Boris Theater - Main Menu</title>
+        <title>Boris Theater — Book Movie &amp; Stage Tickets</title>
         <link rel="stylesheet" href="/style.css">
     </head>
     <body>
-        <!-- Main navigation bar for the Presentation Layer -->
         <div class="navbar">
-            <div>
-                <a href="/">Main Menu</a>
-                <a href="/browse">Browse &amp; Search Shows</a>
-                <a href="/admin/add-show">Add New Show</a>
+            <div class="nav-links">
+                <a href="/" class="brand">BORIS THEATER</a>
+                <a href="/">Home</a>
+                <a href="/browse?schedule=now_showing">Now Showing</a>
+                <a href="/browse?schedule=upcoming">Upcoming Movies</a>
             </div>
-            <div>{{ AUTH_LINK }}</div>
+            <div class="nav-links">{{ AUTH_LINK }}</div>
         </div>
 
         <div class="container">
-            <h1>Boris Theater Management System</h1>
-            <p>Welcome to the Show Management module. Select an option below to navigate the system:</p>
+            <section class="hero-banner">
+                <div class="hero-bg-blur"
+                    style="background-image: url('{{HERO_POSTER}}');"></div>
+                <div class="hero-content">
+                    <div>
+                        <span
+                            class="hero-eyebrow">Featured Premiere • Boris Theater</span>
+                        <h1>{{ HERO_TITLE }}</h1>
+                        <p>Experience epic cinema and live stage productions. Switch between Now Showing and Upcoming movies, check seat availability, and book tickets online.</p>
 
-            <div class="menu-grid">
-                <div class="menu-card">
-                    <h3>Public Show Schedule</h3>
-                    <p>View all active performances, search by show title, and filter by ticket price.</p>
-                    <a href="/browse" class="btn">Open Show List</a>
+                        <form class="hero-search" action="/browse" method="GET">
+                            <input type="text" name="search"
+                                placeholder="Search movies or shows (e.g. Ramayana, Hamlet)...">
+                            <button type="submit" class="btn">Search</button>
+                            <a href="/browse?schedule=now_showing"
+                                class="btn btn-secondary">Now Showing</a>
+                            <a href="/browse?schedule=upcoming"
+                                class="btn btn-secondary">Upcoming</a>
+                        </form>
+                    </div>
+
+                    <div class="hero-poster-card">
+                        <img src="{{HERO_POSTER}}" alt="{{HERO_TITLE}}">
+                    </div>
                 </div>
+            </section>
 
-                <div class="menu-card">
-                    <h3>Staff Portal &amp; Login</h3>
-                    <p>Log in as a staff member to unlock adding, editing, and cancelling shows.</p>
-                    <a href="/login" class="btn">Staff Login</a>
-                </div>
-
-                <div class="menu-card">
-                    <h3>Add New Performance</h3>
-                    <p>Schedule a new theater show with full input validation (Staff login required).</p>
-                    <a href="/admin/add-show" class="btn">Add Show</a>
+            <div
+                style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:18px;">
+                <h2 style="margin:0;">Featured Lineup</h2>
+                <div style="display:flex; gap:16px;">
+                    <a href="/browse?schedule=now_showing"
+                        style="color:var(--gold); font-weight:600; text-decoration:none;">Now Showing &rarr;</a>
+                    <a href="/browse?schedule=upcoming"
+                        style="color:var(--sky); font-weight:600; text-decoration:none;">Upcoming Releases &rarr;</a>
                 </div>
             </div>
+
+            <div class="shows-grid">
+      {{ FEATURED_CARDS }}
+    </div>
         </div>
     </body>
 </html>

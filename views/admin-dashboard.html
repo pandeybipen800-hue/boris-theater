@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <title>Boris Theater — Staff Box Office Dashboard</title>
+        <link rel="stylesheet" href="/style.css">
+    </head>
+    <body>
+        <div class="navbar">
+            <div class="nav-links">
+                <a href="/" class="brand">BORIS THEATER</a>
+                <a href="/">Audience View</a>
+                <a href="/admin">Staff Dashboard</a>
+                <a href="/admin/add-show">+ Add New Movie / Show</a>
+            </div>
+            <div
+                class="nav-links"><a href="/logout" class="nav-pill">Logout (Staff)</a></div>
+        </div>
+
+        <div class="container">
+            <div
+                style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:20px;">
+                <div>
+                    <h1
+                        style="margin:0;">Staff Box Office &amp; Poster Manager</h1>
+                    <p
+                        style="color:var(--text-muted); margin:4px 0 0;">Upload or delete movie posters, update ticket pricing, and manage active/archived shows.</p>
+                </div>
+                <a href="/admin/add-show" class="btn">+ Add New Movie / Show</a>
+            </div>
+
+            <div class="stats-row">
+                <div class="stat-box">
+                    <div class="stat-num">{{ TOTAL_COUNT }}</div>
+                    <div class="stat-label">Total Scheduled Shows</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-num">{{ ACTIVE_COUNT }}</div>
+                    <div class="stat-label">Live on Audience Site</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-num">{{ INACTIVE_COUNT }}</div>
+                    <div class="stat-label">Cancelled / Hidden</div>
+                </div>
+            </div>
+
+            <!-- Staff Management Table with Poster Thumbnails & Poster Delete Controls -->
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Poster</th>
+                        <th>ID</th>
+                        <th>Movie / Show Title</th>
+                        <th>Date</th>
+                        <th>Price</th>
+                        <th>Seats</th>
+                        <th>Status</th>
+                        <th>Staff Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+        {{ ADMIN_ROWS }}
+      </tbody>
+            </table>
+
+            <h3>Recent Schedule &amp; Poster Activity Log</h3>
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Action</th>
+                        <th>Show ID</th>
+                        <th>Details</th>
+                        <th>Timestamp</th>
+                    </tr>
+                </thead>
+                <tbody>
+        {{ AUDIT_ROWS }}
+      </tbody>
+            </table>
+        </div>
+    </body>
+</html>

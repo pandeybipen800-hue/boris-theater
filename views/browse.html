@@ -2,45 +2,90 @@
 <html lang="en">
     <head>
         <meta charset="UTF-8">
-        <title>Boris Theater - Browse Shows</title>
+        <title>Boris Theater — Now Showing &amp; Upcoming Movies</title>
         <link rel="stylesheet" href="/style.css">
     </head>
     <body>
         <div class="navbar">
-            <div>
-                <a href="/">Main Menu</a>
-                <a href="/browse">Browse &amp; Search Shows</a>
-                <a href="/admin/add-show">Add New Show</a>
+            <div class="nav-links">
+                <a href="/" class="brand">BORIS THEATER</a>
+                <a href="/">Home</a>
+                <a href="/browse?schedule=now_showing">Now Showing</a>
+                <a href="/browse?schedule=upcoming">Upcoming Movies</a>
             </div>
-            <div>{{ AUTH_LINK }}</div>
+            <div class="nav-links">{{ AUTH_LINK }}</div>
         </div>
 
         <div class="container">
-            <h1>Current Performances</h1>
+            <div style="margin-bottom:16px;">
+                <h1 style="margin:0;">{{ PAGE_HEADING }}</h1>
+                <p
+                    style="color:var(--text-muted); margin:4px 0 0;">Showing <strong>{{ RESULT_COUNT }}</strong> performance(s)</p>
+            </div>
 
-            <!-- Find and Filter Form (sends GET parameters to FilterShows) -->
-            <form class="filter-bar" action="/browse" method="GET">
-                <div class="filter-group">
-                    <label>Find by Show Title</label>
-                    <input type="text" name="search" value="{{SEARCH_VAL}}"
-                        placeholder="e.g. Hamlet">
+            <!-- One-Click Schedule Tabs: All Shows | Now Showing | Upcoming -->
+            <div class="schedule-tabs">
+                <a href="/browse?schedule=all"
+                    class="tab-btn {{TAB_ALL}}">All Active Shows</a>
+                <a href="/browse?schedule=now_showing"
+                    class="tab-btn {{TAB_NOW}}">Now Showing</a>
+                <a href="/browse?schedule=upcoming"
+                    class="tab-btn {{TAB_UPCOMING}}">Upcoming Movies</a>
+            </div>
+
+            <!-- Search & Filter Controls -->
+            <form class="filter-panel" action="/browse" method="GET">
+                <div class="filter-grid">
+                    <div>
+                        <label style="margin-top:0;">Schedule Category</label>
+                        <select name="schedule">
+            {{ SCHEDULE_OPTIONS }}
+          </select>
+                    </div>
+
+                    <div>
+                        <label
+                            style="margin-top:0;">Search Movie / Show Title</label>
+                        <input type="text" name="search" value="{{SEARCH_VAL}}"
+                            placeholder="e.g. Ramayana, Hamlet...">
+                    </div>
+
+                    <div>
+                        <label style="margin-top:0;">Find by Show ID</label>
+                        <input type="number" name="showId" value="{{ID_VAL}}"
+                            placeholder="e.g. 1">
+                    </div>
+
+                    <div>
+                        <label
+                            style="margin-top:0;">Max Ticket Price ($)</label>
+                        <input type="number" step="0.01" name="maxPrice"
+                            value="{{PRICE_VAL}}" placeholder="e.g. 70">
+                    </div>
+
+                    <div>
+                        <label style="margin-top:0;">Sort By</label>
+                        <select name="sort">
+            {{ SORT_OPTIONS }}
+          </select>
+                    </div>
+
+                    <div style="display:flex; gap:8px;">
+                        <button type="submit" class="btn"
+                            style="flex:1;">Search</button>
+                        <a href="/browse" class="btn btn-secondary">Reset</a>
+                    </div>
                 </div>
 
-                <div class="filter-group">
-                    <label>Max Ticket Price ($)</label>
-                    <input type="number" step="0.01" name="maxPrice"
-                        value="{{PRICE_VAL}}" placeholder="e.g. 60">
-                </div>
-
-                <div>
-                    <button type="submit" class="btn"
-                        style="margin-top: 0;">Search / Filter</button>
-                    <a href="/browse" class="btn btn-secondary"
-                        style="margin-top: 0;">Reset</a>
+                <div class="checkbox-row">
+                    <label class="checkbox-label">
+          <input type="checkbox" name="available" value="1" {{ AVAILABLE_CHECKED }}>
+          Seats Available Only (&gt; 0 seats)
+        </label>
                 </div>
             </form>
 
-            <div id="shows-container">
+            <div class="shows-grid">
       {{ SHOW_CARDS }}
     </div>
         </div>

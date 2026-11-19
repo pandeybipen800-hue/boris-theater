@@ -2,32 +2,41 @@
 <html lang="en">
     <head>
         <meta charset="UTF-8">
-        <title>Boris Theater - Edit Show</title>
+        <title>Boris Theater — Edit Show &amp; Poster</title>
         <link rel="stylesheet" href="/style.css">
     </head>
     <body>
         <div class="navbar">
-            <div>
-                <a href="/">Main Menu</a>
-                <a href="/browse">Browse &amp; Search Shows</a>
-                <a href="/admin/add-show">Add New Show</a>
+            <div class="nav-links">
+                <a href="/" class="brand">BORIS THEATER</a>
+                <a href="/">Audience View</a>
+                <a href="/admin">Staff Dashboard</a>
             </div>
-            <div><a href="/logout">Logout</a></div>
+            <div
+                class="nav-links"><a href="/logout" class="nav-pill">Logout (Staff)</a></div>
         </div>
 
         <div class="container">
-            <h1>Edit Show Details</h1>
+            <h1>Edit Show &amp; Poster (#{{ ID }})</h1>
             <div class="form-card">
-      <!-- Validation errors appear here if invalid updates are submitted -->
       {{ ERROR_MSG }}
 
-      <form action="/api/edit-show" method="POST">
-        <input type="hidden" name="id" value="{{ ID }}">
+      <div style="margin-bottom:14px;">
+        <label style="margin-top:0;">Current Movie Poster (Full-Frame 2:3 Preview)</label>
+        <div class="poster-wrap" style="max-width:190px; border-radius:10px; border:1px solid var(--border-subtle);">
+          <div class="poster-blur-bg" style="background-image: url('{{ POSTER_URL }}');"></div>
+          <img src="{{ POSTER_URL }}" alt="Current Poster">
+        </div>
+      </div>
 
-        <label>Show Title</label>
+      <form action="/api/edit-show" method="POST" enctype="multipart/form-data">
+        <input type="hidden" name="id" value="{{ ID }}">
+        <input type="hidden" name="existingPoster" value="{{ POSTER_URL }}">
+
+        <label>Movie / Show Title</label>
         <input type="text" name="title" value="{{ TITLE }}">
 
-        <label>Show Date</label>
+        <label>Performance Date</label>
         <input type="date" name="date" value="{{ DATE }}">
 
         <label>Ticket Price ($)</label>
@@ -36,8 +45,18 @@
         <label>Available Seats</label>
         <input type="number" name="seats" value="{{ SEATS }}">
 
-        <button type="submit" class="btn">Update Show</button>
-        <a href="/browse" class="btn btn-secondary">Cancel</a>
+        <label>Upload New Poster Image (Best: 2:3 Portrait — any ratio fits full-frame)</label>
+        <input type="file" name="posterFile" accept="image/*">
+
+        <label class="checkbox-label" style="margin-top:12px;">
+          <input type="checkbox" name="removePoster" value="1">
+          Delete current custom poster (reset to default)
+        </label>
+
+        <div style="display:flex; gap:10px; margin-top:18px;">
+          <button type="submit" class="btn">Save Changes</button>
+          <a href="/admin" class="btn btn-secondary">Cancel</a>
+        </div>
       </form>
     </div>
         </div>

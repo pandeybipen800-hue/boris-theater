@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <title>Boris Theater — {{ TITLE }}</title>
+        <link rel="stylesheet" href="/style.css">
+    </head>
+    <body>
+        <div class="navbar">
+            <div class="nav-links">
+                <a href="/" class="brand">BORIS THEATER</a>
+                <a href="/">Home</a>
+                <a href="/browse?schedule=now_showing">Now Showing</a>
+                <a href="/browse?schedule=upcoming">Upcoming Movies</a>
+            </div>
+            <div class="nav-links">{{ AUTH_LINK }}</div>
+        </div>
+
+        <div class="container">
+            <p><a href="/browse" style="color:var(--gold); text-decoration:none; font-weight:600;">&larr; Back to All Movies</a></p>
+
+            <div class="detail-layout">
+                <div class="poster-wrap"
+                    style="border-radius:12px; border:1px solid var(--border-subtle);">
+                    <div class="poster-blur-bg"
+                        style="background-image: url('{{POSTER_URL}}');"></div>
+                    <img src="{{POSTER_URL}}" alt="{{TITLE}}">
+                </div>
+
+                <div>
+        {{ STATUS_BADGE }}
+        <h1 style="margin:10px 0 8px; font-size:2rem;">{{ TITLE }}</h1>
+        <p style="color:var(--text-muted); line-height:1.55;">
+          Presented in the Boris Theater Main Auditorium with Dolby Surround Sound and reserved luxury seating.
+        </p>
+
+        <div class="stats-row">
+          <div class="stat-box">
+            <div class="stat-label">Show Date</div>
+            <div style="font-size:1.1rem; font-weight:700; margin-top:4px;">{{ DATE }}</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Ticket Price</div>
+            <div class="price" style="margin-top:4px;">${{ PRICE }}</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-label">Available Seats</div>
+            <div style="font-size:1.1rem; font-weight:700; margin-top:4px;">{{ SEATS }} Seats</div>
+          </div>
+        </div>
+
+        <div style="background:#090d16; padding:18px; border-radius:12px; border:1px solid var(--border-subtle); margin-top:14px;">
+          <div style="font-weight:700; margin-bottom:4px;">Interactive Seat Preview (Click green seats to select)</div>
+          <div class="screen-curve">AUDITORIUM SCREEN</div>
+          <div class="seat-grid" id="seatGrid"></div>
+
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; padding-top:10px; border-top:1px solid var(--border-subtle);">
+            <div>
+              Selected Seats: <strong id="seatCount" style="color:var(--sky);">0</strong> |
+              Total Price: <strong id="totalOut" style="color:var(--gold); font-size:1.2rem;">$0.00</strong>
+            </div>
+            <button type="button" class="btn" onclick="confirmPreview()">Preview Ticket Selection</button>
+          </div>
+          <p id="bookingMsg" style="color:var(--emerald); font-size:0.88rem; margin:8px 0 0;"></p>
+        </div>
+      </div>
+            </div>
+        </div>
+
+        <script>
+        const unitPrice = parseFloat("{{PRICE_NUM}}") || 0;
+        const availSeats = parseInt("{{SEATS}}") || 0;
+        const grid = document.getElementById("seatGrid");
+        let selected = 0;
+
+        const openCount = Math.min(30, Math.round((availSeats / 150) * 30));
+        for (let i = 0; i < 30; i++) {
+            const seat = document.createElement("div");
+            const isOpen = i < openCount && availSeats > 0;
+            seat.className = "seat-dot " + (isOpen ? "open" : "taken");
+            if (isOpen) {
+                seat.onclick = () => {
+                    seat.classList.toggle("selected");
+                    selected = document.querySelectorAll(".seat-dot.selected").length;
+                    document.getElementById("seatCount").textContent = selected;
+                    document.getElementById("totalOut").textContent = "$" +
+                        (selected * unitPrice).toFixed(2);
+                };
+            }
+            grid.appendChild(seat);
+        }
+
+        function confirmPreview() {
+            const msg = document.getElementById("bookingMsg");
+            if (availSeats === 0) {
+                msg.style.color = "#f43f5e";
+                msg.textContent = "Sorry, this performance is currently sold out.";
+            } else if (selected === 0) {
+                msg.style.color = "#fbbf24";
+                msg.textContent =
+                    "Click one or more green seats above to select your seats.";
+            } else {
+                msg.style.color = "#10b981";
+                msg.textContent =
+                    `Ready for checkout: ${selected} ticket(s) reserved at $${
+                        (selected * unitPrice).toFixed(2)
+                    } total.`;
+            }
+        }
+        </script>
+    </body>
+</html>

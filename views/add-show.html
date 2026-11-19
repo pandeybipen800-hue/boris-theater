@@ -2,40 +2,44 @@
 <html lang="en">
     <head>
         <meta charset="UTF-8">
-        <title>Boris Theater - Add Show</title>
+        <title>Boris Theater — Add Movie / Show</title>
         <link rel="stylesheet" href="/style.css">
     </head>
     <body>
         <div class="navbar">
-            <div>
-                <a href="/">Main Menu</a>
-                <a href="/browse">Browse &amp; Search Shows</a>
-                <a href="/admin/add-show">Add New Show</a>
+            <div class="nav-links">
+                <a href="/" class="brand">BORIS THEATER</a>
+                <a href="/">Audience View</a>
+                <a href="/admin">Staff Dashboard</a>
             </div>
-            <div><a href="/logout">Logout</a></div>
+            <div
+                class="nav-links"><a href="/logout" class="nav-pill">Logout (Staff)</a></div>
         </div>
 
         <div class="container">
-            <h1>Add New Show</h1>
+            <h1>Add New Movie or Stage Show</h1>
             <div class="form-card">
-      <!-- Validation errors from clsShow.Validate() appear right here -->
       {{ ERROR_MSG }}
+      <form action="/api/add-show" method="POST" enctype="multipart/form-data">
+        <label>Movie / Show Title</label>
+        <input type="text" name="title" placeholder="e.g. Ramayana: Part 2">
 
-      <form action="/api/add-show" method="POST">
-        <label>Show Title</label>
-        <input type="text" name="title" placeholder="e.g. Macbeth">
-
-        <label>Show Date</label>
+        <label>Performance Date (Within 30 days = Now Showing; Later = Upcoming)</label>
         <input type="date" name="date">
 
         <label>Ticket Price ($)</label>
-        <input type="number" step="any" name="price" placeholder="45.00">
+        <input type="number" step="any" name="price" placeholder="55.00">
 
         <label>Available Seats</label>
-        <input type="number" name="seats" placeholder="100">
+        <input type="number" name="seats" placeholder="140">
 
-        <button type="submit" class="btn">Save Show</button>
-        <a href="/browse" class="btn btn-secondary">Cancel</a>
+        <label>Upload Movie Poster (Best: 2:3 Portrait e.g. 600×900px — any ratio fits full-frame)</label>
+        <input type="file" name="posterFile" accept="image/*">
+
+        <div style="display:flex; gap:10px; margin-top:18px;">
+          <button type="submit" class="btn">Publish to Audience View</button>
+          <a href="/admin" class="btn btn-secondary">Cancel</a>
+        </div>
       </form>
     </div>
         </div>
