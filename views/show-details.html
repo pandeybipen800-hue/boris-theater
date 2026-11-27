@@ -1,112 +1,156 @@
 <!DOCTYPE html>
 <html lang="en">
-    <head>
-        <meta charset="UTF-8">
-        <title>Boris Theater — {{ TITLE }}</title>
-        <link rel="stylesheet" href="/style.css">
-    </head>
-    <body>
-        <div class="navbar">
-            <div class="nav-links">
-                <a href="/" class="brand">BORIS THEATER</a>
-                <a href="/">Home</a>
-                <a href="/browse?schedule=now_showing">Now Showing</a>
-                <a href="/browse?schedule=upcoming">Upcoming Movies</a>
-            </div>
-            <div class="nav-links">{{ AUTH_LINK }}</div>
-        </div>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{TITLE}} — Boris Theater</title>
+  <link rel="stylesheet" href="/style.css" />
+  <style>
+    .show-wrap { max-width: 1050px; margin: 36px auto; padding: 0 20px; display: grid; grid-template-columns: 300px 1fr; gap: 28px; }
+    @media (max-width: 820px) { .show-wrap { grid-template-columns: 1fr; } }
+    .poster-card { background: #111827; border: 1px solid #1f2937; border-radius: 14px; padding: 16px; }
+    .poster-card img { width: 100%; border-radius: 10px; object-fit: cover; aspect-ratio: 2/3; background: #0b0f19; }
+    .seat-panel { background: #111827; border: 1px solid #1f2937; border-radius: 14px; padding: 24px; }
+    .screen-bar { background: linear-gradient(90deg, transparent, #f59e0b, transparent); height: 6px; border-radius: 999px; margin: 18px 0 6px; }
+    .legend { display: flex; gap: 18px; flex-wrap: wrap; font-size: 0.85rem; color: #d1d5db; margin-bottom: 16px; }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .dot { width: 14px; height: 14px; border-radius: 4px; display: inline-block; }
+    .seat-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 8px; margin: 16px 0 22px; }
+    .seat-btn { padding: 8px 4px; border-radius: 6px; border: 1px solid #374151; background: #1f2937; color: #f9fafb; font-size: 0.78rem; font-weight: 600; cursor: pointer; }
+    .seat-btn:hover:not(:disabled) { border-color: #f59e0b; }
+    .seat-btn.selected { background: #f59e0b; color: #111827; border-color: #f59e0b; }
+    .seat-btn.booked, .seat-btn:disabled { background: #3f1d1d; color: #9ca3af; border-color: #7f1d1d; text-decoration: line-through; cursor: not-allowed; opacity: 0.65; }
+    .summary-bar { background: #0b0f19; border: 1px solid #374151; border-radius: 10px; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .btn-gold { background: #f59e0b; color: #111827; font-weight: 700; padding: 11px 20px; border-radius: 8px; border: none; cursor: pointer; font-size: 0.95rem; }
+    .btn-gold:disabled { opacity: 0.45; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+  <header style="display:flex;justify-content:space-between;align-items:center;padding:16px 32px;background:#0b0f19;border-bottom:1px solid #1f2937;">
+    <a href="/" style="font-weight:800;letter-spacing:1px;color:#fff;text-decoration:none;">BORIS THEATER</a>
+    <nav style="display:flex;gap:20px;align-items:center;">
+      <a href="/" style="color:#d1d5db;text-decoration:none;">Home</a>
+      <a href="/browse" style="color:#d1d5db;text-decoration:none;">Now Showing</a>
+      <a href="/book" style="color:#d1d5db;text-decoration:none;">Book Tickets</a>
+      <a href="/customer/portal" style="color:#d1d5db;text-decoration:none;">Customer Portal</a>
+    </nav>
+  </header>
 
-        <div class="container">
-            <p><a href="/browse" style="color:var(--gold); text-decoration:none; font-weight:600;">&larr; Back to All Movies</a></p>
-
-            <div class="detail-layout">
-                <div class="poster-wrap"
-                    style="border-radius:12px; border:1px solid var(--border-subtle);">
-                    <div class="poster-blur-bg"
-                        style="background-image: url('{{POSTER_URL}}');"></div>
-                    <img src="{{POSTER_URL}}" alt="{{TITLE}}">
-                </div>
-
-                <div>
-        {{ STATUS_BADGE }}
-        <h1 style="margin:10px 0 8px; font-size:2rem;">{{ TITLE }}</h1>
-        <p style="color:var(--text-muted); line-height:1.55;">
-          Presented in the Boris Theater Main Auditorium with Dolby Surround Sound and reserved luxury seating.
-        </p>
-
-        <div class="stats-row">
-          <div class="stat-box">
-            <div class="stat-label">Show Date</div>
-            <div style="font-size:1.1rem; font-weight:700; margin-top:4px;">{{ DATE }}</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">Ticket Price</div>
-            <div class="price" style="margin-top:4px;">${{ PRICE }}</div>
-          </div>
-          <div class="stat-box">
-            <div class="stat-label">Available Seats</div>
-            <div style="font-size:1.1rem; font-weight:700; margin-top:4px;">{{ SEATS }} Seats</div>
-          </div>
-        </div>
-
-        <div style="background:#090d16; padding:18px; border-radius:12px; border:1px solid var(--border-subtle); margin-top:14px;">
-          <div style="font-weight:700; margin-bottom:4px;">Interactive Seat Preview (Click green seats to select)</div>
-          <div class="screen-curve">AUDITORIUM SCREEN</div>
-          <div class="seat-grid" id="seatGrid"></div>
-
-          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; padding-top:10px; border-top:1px solid var(--border-subtle);">
-            <div>
-              Selected Seats: <strong id="seatCount" style="color:var(--sky);">0</strong> |
-              Total Price: <strong id="totalOut" style="color:var(--gold); font-size:1.2rem;">$0.00</strong>
-            </div>
-            <button type="button" class="btn" onclick="confirmPreview()">Preview Ticket Selection</button>
-          </div>
-          <p id="bookingMsg" style="color:var(--emerald); font-size:0.88rem; margin:8px 0 0;"></p>
-        </div>
+  <main class="show-wrap">
+    <!-- Show poster & details -->
+    <aside class="poster-card">
+      <img src="{{POSTER_URL}}" alt="{{TITLE}}" />
+      <div style="margin-top:14px;">
+        {{STATUS_BADGE}}
+        <h2 style="margin:8px 0 6px;">{{TITLE}}</h2>
+        <p style="margin:4px 0;color:#9ca3af;">📅 {{DATE}}</p>
+        <p style="margin:4px 0;color:#f59e0b;font-weight:700;">🎟️ {{PRICE}} per seat</p>
+        <p style="margin:4px 0;color:#9ca3af;">💺 <span id="availCount">{{SEATS}}</span> seats available</p>
       </div>
-            </div>
+    </aside>
+
+    <!-- Interactive Seat Selection Grid -->
+    <section class="seat-panel">
+      <h2 style="margin-top:0;">Select Your Seats</h2>
+      <p style="color:#9ca3af;font-size:0.9rem;">Click available seats below. Already booked seats are locked and unavailable.</p>
+
+      <div class="screen-bar"></div>
+      <div style="text-align:center;font-size:0.75rem;letter-spacing:3px;color:#9ca3af;margin-bottom:16px;">STAGE / SCREEN</div>
+
+      <div class="legend">
+        <span><i class="dot" style="background:#1f2937;border:1px solid #374151;"></i> Available</span>
+        <span><i class="dot" style="background:#f59e0b;"></i> Selected</span>
+        <span><i class="dot" style="background:#3f1d1d;border:1px solid #7f1d1d;"></i> Unavailable (Booked)</span>
+      </div>
+
+      <div id="seatGrid" class="seat-grid"></div>
+
+      <div class="summary-bar">
+        <div>
+          <div style="font-size:0.85rem;color:#9ca3af;">Selected Seats: <strong id="selectedList" style="color:#fff;">None</strong></div>
+          <div style="font-size:1.15rem;font-weight:800;color:#f59e0b;margin-top:4px;">Total: <span id="totalPrice">0.00</span> DKK</div>
         </div>
+        <button id="bookSeatsBtn" class="btn-gold" disabled onclick="proceedToOrder()">
+          Continue to Login &amp; Book →
+        </button>
+      </div>
+    </section>
+  </main>
 
-        <script>
-        const unitPrice = parseFloat("{{PRICE_NUM}}") || 0;
-        const availSeats = parseInt("{{SEATS}}") || 0;
-        const grid = document.getElementById("seatGrid");
-        let selected = 0;
+  <script>
+    const showId = Number("{{SHOW_ID}}") || 1;
+    const unitPrice = Number("{{PRICE_NUM}}") || 120;
+    const rows = ["A", "B", "C", "D", "E", "F"];
+    const cols = 10;
+    const selectedSeats = new Set();
 
-        const openCount = Math.min(30, Math.round((availSeats / 150) * 30));
-        for (let i = 0; i < 30; i++) {
-            const seat = document.createElement("div");
-            const isOpen = i < openCount && availSeats > 0;
-            seat.className = "seat-dot " + (isOpen ? "open" : "taken");
-            if (isOpen) {
-                seat.onclick = () => {
-                    seat.classList.toggle("selected");
-                    selected = document.querySelectorAll(".seat-dot.selected").length;
-                    document.getElementById("seatCount").textContent = selected;
-                    document.getElementById("totalOut").textContent = "$" +
-                        (selected * unitPrice).toFixed(2);
-                };
-            }
-            grid.appendChild(seat);
+    async function renderSeatMap() {
+      let bookedSeats = [];
+      try {
+        const res = await fetch(`/api/booked-seats?showId=${showId}`);
+        const data = await res.json();
+        if (data.ok && Array.isArray(data.bookedSeats)) {
+          bookedSeats = data.bookedSeats;
         }
+      } catch (err) {
+        console.error("Failed to fetch booked seats:", err);
+      }
 
-        function confirmPreview() {
-            const msg = document.getElementById("bookingMsg");
-            if (availSeats === 0) {
-                msg.style.color = "#f43f5e";
-                msg.textContent = "Sorry, this performance is currently sold out.";
-            } else if (selected === 0) {
-                msg.style.color = "#fbbf24";
-                msg.textContent =
-                    "Click one or more green seats above to select your seats.";
-            } else {
-                msg.style.color = "#10b981";
-                msg.textContent =
-                    `Ready for checkout: ${selected} ticket(s) reserved at $${
-                        (selected * unitPrice).toFixed(2)
-                    } total.`;
-            }
+      const bookedSet = new Set(bookedSeats);
+      const grid = document.getElementById("seatGrid");
+      grid.innerHTML = "";
+
+      for (const r of rows) {
+        for (let c = 1; c <= cols; c++) {
+          const code = `${r}${c}`;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "seat-btn";
+          btn.textContent = code;
+
+          if (bookedSet.has(code)) {
+            btn.classList.add("booked");
+            btn.disabled = true;
+            btn.title = `${code} — Already Booked`;
+          } else {
+            btn.addEventListener("click", () => toggleSeat(code, btn));
+          }
+
+          grid.appendChild(btn);
         }
-        </script>
-    </body>
+      }
+    }
+
+    function toggleSeat(code, btn) {
+      if (selectedSeats.has(code)) {
+        selectedSeats.delete(code);
+        btn.classList.remove("selected");
+      } else {
+        if (selectedSeats.size >= 20) {
+          alert("You can select up to 20 seats per booking.");
+          return;
+        }
+        selectedSeats.add(code);
+        btn.classList.add("selected");
+      }
+      updateSummary();
+    }
+
+    function updateSummary() {
+      const list = [...selectedSeats];
+      document.getElementById("selectedList").textContent = list.length ? list.join(", ") : "None";
+      document.getElementById("totalPrice").textContent = (list.length * unitPrice).toFixed(2);
+      document.getElementById("bookSeatsBtn").disabled = list.length === 0;
+    }
+
+    function proceedToOrder() {
+      const list = [...selectedSeats];
+      if (list.length === 0) return;
+      const seatsParam = encodeURIComponent(list.join(","));
+      window.location.href = `/book?showId=${showId}&seats=${seatsParam}&tickets=${list.length}`;
+    }
+
+    renderSeatMap();
+  </script>
+</body>
 </html>

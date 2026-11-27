@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Customer Portal — Boris Theater</title>
+  <link rel="stylesheet" href="/style.css" />
+  <style>
+    .portal-wrap { max-width: 960px; margin: 40px auto; padding: 0 20px; }
+    .portal-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 20px; margin-top: 24px; }
+    .portal-card { background: #111827; border: 1px solid #1f2937; border-radius: 14px; padding: 24px; }
+    .portal-card h3 { margin: 0 0 10px; color: #f59e0b; }
+    .portal-card p { color: #9ca3af; font-size: 0.95rem; line-height: 1.5; margin-bottom: 18px; }
+    .btn-gold { display: inline-block; background: #f59e0b; color: #111827; font-weight: 700; padding: 10px 18px; border-radius: 8px; text-decoration: none; }
+    .btn-dark { display: inline-block; background: #1f2937; color: #f9fafb; font-weight: 600; padding: 10px 18px; border-radius: 8px; text-decoration: none; border: 1px solid #374151; }
+  </style>
+</head>
+<body>
+  <!-- Main navigation bar -->
+  <header class="navbar" style="display:flex;justify-content:space-between;align-items:center;padding:16px 32px;background:#0b0f19;border-bottom:1px solid #1f2937;">
+    <a href="/" style="font-weight:800;letter-spacing:1px;color:#fff;text-decoration:none;">BORIS THEATER</a>
+    <nav style="display:flex;gap:20px;align-items:center;">
+      <a href="/" style="color:#d1d5db;text-decoration:none;">Home</a>
+      <a href="/browse" style="color:#d1d5db;text-decoration:none;">Now Showing</a>
+      <a href="/book" style="color:#d1d5db;text-decoration:none;">Book Tickets</a>
+      <a href="/customer/portal" style="color:#f59e0b;font-weight:700;text-decoration:none;">Customer Portal</a>
+      <a href="/admin" style="color:#d1d5db;text-decoration:none;">Staff Dashboard</a>
+    </nav>
+  </header>
+
+  <main class="portal-wrap">
+    <span style="color:#f59e0b;font-size:0.8rem;font-weight:700;letter-spacing:1px;">AUDIENCE MEMBERSHIP</span>
+    <h1 style="margin:6px 0 10px;">Boris Theater Customer Portal</h1>
+    <p style="color:#9ca3af;">Register for VIP loyalty rewards (10% off all tickets), manage your profile, or view your upcoming show bookings.</p>
+
+    <!-- Action cards for new and returning customers -->
+    <div class="portal-grid">
+      <div class="portal-card">
+        <h3>Create Account</h3>
+        <p>New to Boris Theater? Register in seconds and opt into our VIP Loyalty Club for 10% off every ticket.</p>
+        <a href="/customer/register" class="btn-gold">Register Now</a>
+      </div>
+
+      <div class="portal-card">
+        <h3>Member Sign In</h3>
+        <p>Already registered? Sign in with your email address to check your booked tickets and update your details.</p>
+        <a href="/customer/login" class="btn-dark">Customer Login</a>
+      </div>
+
+      <div class="portal-card">
+        <h3>Book Show Tickets</h3>
+        <p>Browse active shows, choose your seat count, and confirm your booking with instant seat reservation.</p>
+        <a href="/book" class="btn-dark">Book Tickets →</a>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

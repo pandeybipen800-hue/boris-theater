@@ -1,4 +1,4 @@
-// MIDDLE LAYER: clsShow.ts
+// MIDDLE LAYER: clsShow.ts    deno run --watch --allow-net --allow-read --allow-write server.ts
 // Represents an individual performance entity, encapsulating input validation, CRUD, and poster management.
 
 import db from "../db.ts";

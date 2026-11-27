@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Confirm Seat Booking — Boris Theater</title>
+  <link rel="stylesheet" href="/style.css" />
+  <style>
+    .book-wrap { max-width: 720px; margin: 36px auto; background: #111827; border: 1px solid #1f2937; border-radius: 14px; padding: 28px; }
+    .field { margin-bottom: 16px; }
+    .field label { display: block; margin-bottom: 6px; font-weight: 600; color: #e5e7eb; }
+    .field select, .field input { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #374151; background: #0b0f19; color: #fff; box-sizing: border-box; }
+    .seat-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 6px; margin: 12px 0; }
+    .seat-btn { padding: 7px 2px; border-radius: 6px; border: 1px solid #374151; background: #1f2937; color: #f9fafb; font-size: 0.75rem; font-weight: 600; cursor: pointer; }
+    .seat-btn.selected { background: #f59e0b; color: #111827; border-color: #f59e0b; }
+    .seat-btn.booked, .seat-btn:disabled { background: #3f1d1d; color: #9ca3af; border-color: #7f1d1d; text-decoration: line-through; cursor: not-allowed; opacity: 0.65; }
+    .total-box { background: #0b0f19; border: 1px solid #374151; border-radius: 10px; padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; margin: 18px 0; }
+    .btn-gold { width: 100%; background: #f59e0b; color: #111827; font-weight: 700; padding: 12px; border: none; border-radius: 8px; cursor: pointer; font-size: 1rem; }
+  </style>
+</head>
+<body>
+  <header style="display:flex;justify-content:space-between;align-items:center;padding:16px 32px;background:#0b0f19;border-bottom:1px solid #1f2937;">
+    <a href="/" style="font-weight:800;letter-spacing:1px;color:#fff;text-decoration:none;">BORIS THEATER</a>
+    <nav style="display:flex;gap:20px;align-items:center;">
+      <a href="/" style="color:#d1d5db;text-decoration:none;">Home</a>
+      <a href="/browse" style="color:#d1d5db;text-decoration:none;">Now Showing</a>
+      <a href="/customer/dashboard" style="color:#d1d5db;text-decoration:none;">My Account</a>
+    </nav>
+  </header>
+
+  <main class="book-wrap">
+    <h2 style="margin-top:0;">Confirm Your Seat Booking</h2>
+    <p style="color:#9ca3af;font-size:0.9rem;margin-bottom:18px;">
+      Verify your selected seats below. Once confirmed, those seats become unavailable to other guests.
+    </p>
+
+    {{ERROR_BOX}}
+
+    <form method="POST" action="/book" id="bookingForm">
+      <div class="field">
+        <label for="customerId">Customer Account</label>
+        <select id="customerId" name="customerId" required>
+          {{CUSTOMER_OPTIONS}}
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="showId">Selected Show</label>
+        <select id="showId" name="showId" required>
+          {{SHOW_OPTIONS}}
+        </select>
+      </div>
+
+      <!-- Interactive seat map synced with booked seats -->
+      <div class="field">
+        <label>Choose / Adjust Seats (Red = Unavailable, Gold = Selected)</label>
+        <div id="seatGrid" class="seat-grid"></div>
+        <input type="hidden" id="seatNumbers" name="seatNumbers" value="{{SELECTED_SEATS}}" />
+        <input type="hidden" id="ticketCount" name="ticketCount" value="{{TICKET_COUNT}}" />
+        <small style="color:#d1d5db;">Selected Seats: <strong id="seatSummary" style="color:#f59e0b;">None</strong></small>
+      </div>
+
+      <div class="field">
+        <label for="isPaid">Payment Option</label>
+        <select id="isPaid" name="isPaid">
+          <option value="1">Pay Online Now (Confirmed)</option>
+          <option value="0">Pay at Box Office</option>
+        </select>
+      </div>
+
+      <div class="total-box">
+        <div>
+          <strong style="display:block;">Total Amount (<span id="ticketDisplay">0</span> tickets)</strong>
+          <small id="discountNote" style="color:#9ca3af;">VIP loyalty 10% discount applied automatically</small>
+        </div>
+        <span style="font-size:1.4rem;font-weight:800;color:#f59e0b;"><span id="totalDisplay">{{INITIAL_TOTAL}}</span> DKK</span>
+      </div>
+
+      <button type="submit" class="btn-gold">Confirm &amp; Lock Selected Seats</button>
+    </form>
+  </main>
+
+  <script>
+    const customerSelect = document.getElementById("customerId");
+    const showSelect = document.getElementById("showId");
+    const seatNumbersInput = document.getElementById("seatNumbers");
+    const ticketCountInput = document.getElementById("ticketCount");
+    const seatSummary = document.getElementById("seatSummary");
+    const ticketDisplay = document.getElementById("ticketDisplay");
+    const totalDisplay = document.getElementById("totalDisplay");
+    const discountNote = document.getElementById("discountNote");
+
+    const rows = ["A", "B", "C", "D", "E", "F"];
+    const cols = 10;
+    const initialBooked = JSON.parse('{{BOOKED_SEATS_JSON}}' || '[]');
+    const initialSelected = seatNumbersInput.value
+      .split(",")
+      .map((s) => s.trim().toUpperCase())
+      .filter(Boolean);
+
+    const selectedSeats = new Set(initialSelected);
+
+    function renderGrid(bookedList) {
+      const bookedSet = new Set(bookedList);
+      // Remove any preselected seat if it was already booked
+      for (const s of [...selectedSeats]) {
+        if (bookedSet.has(s)) selectedSeats.delete(s);
+      }
+
+      const grid = document.getElementById("seatGrid");
+      grid.innerHTML = "";
+
+      for (const r of rows) {
+        for (let c = 1; c <= cols; c++) {
+          const code = `${r}${c}`;
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "seat-btn";
+          btn.textContent = code;
+
+          if (bookedSet.has(code)) {
+            btn.classList.add("booked");
+            btn.disabled = true;
+            btn.title = `${code} — Unavailable`;
+          } else {
+            if (selectedSeats.has(code)) btn.classList.add("selected");
+            btn.addEventListener("click", () => {
+              if (selectedSeats.has(code)) {
+                selectedSeats.delete(code);
+                btn.classList.remove("selected");
+              } else {
+                selectedSeats.add(code);
+                btn.classList.add("selected");
+              }
+              updateTotal();
+            });
+          }
+          grid.appendChild(btn);
+        }
+      }
+      updateTotal();
+    }
+
+    function updateTotal() {
+      const list = [...selectedSeats];
+      seatNumbersInput.value = list.join(", ");
+      ticketCountInput.value = String(list.length);
+      seatSummary.textContent = list.length ? list.join(", ") : "None (click seats above)";
+      ticketDisplay.textContent = String(list.length);
+
+      const showOpt = showSelect.options[showSelect.selectedIndex];
+      const custOpt = customerSelect.options[customerSelect.selectedIndex];
+      const price = parseFloat(showOpt?.dataset.price || "0");
+      const isLoyalty = custOpt?.dataset.loyalty === "1";
+      const raw = price * list.length;
+      const finalPrice = isLoyalty ? raw * 0.9 : raw;
+
+      totalDisplay.textContent = finalPrice.toFixed(2);
+      discountNote.textContent = isLoyalty
+        ? "VIP Loyalty Member: 10% discount applied!"
+        : "Standard ticket rate";
+    }
+
+    showSelect.addEventListener("change", async () => {
+      selectedSeats.clear();
+      const sid = showSelect.value;
+      const res = await fetch(`/api/booked-seats?showId=${sid}`);
+      const data = await res.json();
+      renderGrid(data.bookedSeats || []);
+    });
+
+    customerSelect.addEventListener("change", updateTotal);
+
+    document.getElementById("bookingForm").addEventListener("submit", (e) => {
+      if (selectedSeats.size === 0) {
+        e.preventDefault();
+        alert("Please select at least 1 seat from the seating map before confirming.");
+      }
+    });
+
+    renderGrid(initialBooked);
+  </script>
+</body>
+</html>

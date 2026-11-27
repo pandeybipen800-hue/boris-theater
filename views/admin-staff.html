@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Staff Management — Boris Theater Admin</title>
+  <link rel="stylesheet" href="/style.css" />
+  <style>
+    .admin-wrap { max-width: 1120px; margin: 32px auto; padding: 0 20px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 22px; }
+    .kpi { background: #111827; border: 1px solid #1f2937; border-radius: 12px; padding: 18px; }
+    .kpi span { color: #9ca3af; font-size: 0.85rem; }
+    .kpi strong { display: block; font-size: 1.7rem; color: #f59e0b; margin-top: 4px; }
+    .panel { background: #111827; border: 1px solid #1f2937; border-radius: 14px; padding: 20px; margin-bottom: 22px; overflow-x: auto; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; align-items: end; }
+    .form-grid label { display: block; font-size: 0.85rem; color: #d1d5db; margin-bottom: 5px; }
+    .form-grid input, .form-grid select { width: 100%; padding: 9px 11px; border-radius: 8px; border: 1px solid #374151; background: #0b0f19; color: #fff; box-sizing: border-box; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    th, td { padding: 11px 10px; text-align: left; border-bottom: 1px solid #1f2937; font-size: 0.92rem; }
+    th { color: #9ca3af; font-size: 0.8rem; text-transform: uppercase; }
+    .btn { background: #f59e0b; color: #111827; font-weight: 700; padding: 9px 16px; border-radius: 8px; border: none; cursor: pointer; }
+    .btn-sm { padding: 5px 10px; font-size: 0.8rem; }
+    .btn-dark { background: #1f2937; color: #fff; border: 1px solid #374151; }
+    .btn-danger { background: #dc2626; color: #fff; }
+    .alert { padding: 12px 16px; border-radius: 10px; margin-bottom: 16px; display: none; }
+  </style>
+</head>
+<body>
+  <header style="display:flex;justify-content:space-between;align-items:center;padding:16px 32px;background:#0b0f19;border-bottom:1px solid #1f2937;flex-wrap:wrap;gap:12px;">
+    <a href="/admin" style="font-weight:800;letter-spacing:1px;color:#fff;text-decoration:none;">BORIS THEATER • ADMIN</a>
+    <nav style="display:flex;gap:18px;align-items:center;flex-wrap:wrap;">
+      <a href="/admin" style="color:#d1d5db;text-decoration:none;">Shows</a>
+      <a href="/admin/orders" style="color:#d1d5db;text-decoration:none;">Orders</a>
+      <a href="/admin/customers" style="color:#d1d5db;text-decoration:none;">Customers</a>
+      <a href="/admin/staff" style="color:#f59e0b;font-weight:700;text-decoration:none;">Staff</a>
+      <a href="/" style="color:#9ca3af;text-decoration:none;">Public Site</a>
+      <a href="/logout" style="color:#f87171;text-decoration:none;">Logout</a>
+    </nav>
+  </header>
+
+  <main class="admin-wrap">
+    <h1 style="margin-top:0;">Theater Staff &amp; Payroll Management</h1>
+
+    <div id="alertBox" class="alert"></div>
+
+    <!-- Staff KPIs -->
+    <div class="kpi-grid">
+      <div class="kpi"><span>Active Staff Members</span><strong id="activeCount">0</strong></div>
+      <div class="kpi"><span>Monthly Active Payroll</span><strong id="totalPayroll">0.00 DKK</strong></div>
+    </div>
+
+    <!-- Add or Edit Staff Member Form -->
+    <div class="panel">
+      <h3 id="formTitle" style="margin-top:0;">Add New Staff Member</h3>
+      <form id="staffForm" class="form-grid">
+        <input type="hidden" id="staffId" value="0" />
+        <div>
+          <label for="fullName">Full Name</label>
+          <input type="text" id="fullName" placeholder="e.g. Freja Holm" required />
+        </div>
+        <div>
+          <label for="jobRole">Job Role</label>
+          <input type="text" id="jobRole" placeholder="e.g. Box Office Lead" required />
+        </div>
+        <div>
+          <label for="hireDate">Hire Date</label>
+          <input type="date" id="hireDate" required />
+        </div>
+        <div>
+          <label for="salary">Monthly Salary (DKK)</label>
+          <input type="number" id="salary" min="0" max="500000" step="100" placeholder="32000" required />
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button type="submit" id="submitBtn" class="btn">Add Staff</button>
+          <button type="button" id="cancelEditBtn" class="btn btn-dark" style="display:none;" onclick="resetForm()">Cancel</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- Staff Roster Table -->
+    <div class="panel">
+      <div style="display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:12px;">
+        <input type="text" id="searchInput" placeholder="Search staff name or role..." style="padding:9px 12px;border-radius:8px;border:1px solid #374151;background:#0b0f19;color:#fff;min-width:240px;" />
+        <label style="display:flex;align-items:center;gap:6px;color:#d1d5db;">
+          <input type="checkbox" id="activeOnlyCheck" /> Active Staff Only
+        </label>
+      </div>
+
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Full Name</th>
+            <th>Job Role</th>
+            <th>Hire Date</th>
+            <th>Salary</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody id="staffTableBody">
+          <tr><td colspan="7" style="text-align:center;padding:16px;">Loading staff records...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+
+  <!-- Client-side fetch script connected to /api/staff -->
+  <script>
+    const alertBox = document.getElementById("alertBox");
+    const staffForm = document.getElementById("staffForm");
+    const searchInput = document.getElementById("searchInput");
+    const activeOnlyCheck = document.getElementById("activeOnlyCheck");
+
+    function showAlert(msg, isError = false) {
+      alertBox.style.display = "block";
+      alertBox.style.background = isError ? "rgba(220,38,38,0.16)" : "rgba(22,163,74,0.16)";
+      alertBox.style.border = isError ? "1px solid #ef4444" : "1px solid #22c55e";
+      alertBox.style.color = isError ? "#fecaca" : "#bbf7d0";
+      alertBox.textContent = msg;
+    }
+
+    async function loadStaff() {
+      const params = new URLSearchParams({
+        search: searchInput.value.trim(),
+        activeOnly: activeOnlyCheck.checked ? "true" : "false",
+      });
+      const res = await fetch(`/api/staff?${params.toString()}`);
+      const data = await res.json();
+      if (!data.ok) {
+        showAlert(data.error || "Failed to load staff", true);
+        return;
+      }
+
+      document.getElementById("activeCount").textContent = data.activeCount;
+      document.getElementById("totalPayroll").textContent = `${Number(data.totalPayroll).toFixed(2)} DKK`;
+
+      const tbody = document.getElementById("staffTableBody");
+      if (!data.staff || data.staff.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;opacity:0.75;padding:18px;">No staff members found.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = data.staff.map((s) => `
+        <tr>
+          <td>#${s.StaffID}</td>
+          <td><strong>${s.FullName}</strong></td>
+          <td>${s.JobRole}</td>
+          <td>${s.HireDate}</td>
+          <td>${Number(s.Salary).toFixed(2)} DKK</td>
+          <td>${s.IsActive ? "Active" : "Inactive"}</td>
+          <td style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn btn-sm btn-dark" onclick='editStaff(${JSON.stringify(s)})'>Edit</button>
+            <button class="btn btn-sm btn-dark" onclick="toggleStaff(${s.StaffID}, ${s.IsActive ? "false" : "true"})">
+              ${s.IsActive ? "Deactivate" : "Activate"}
+            </button>
+            <button class="btn btn-sm btn-danger" onclick="deleteStaff(${s.StaffID})">Delete</button>
+          </td>
+        </tr>
+      `).join("");
+    }
+
+    function editStaff(s) {
+      document.getElementById("staffId").value = s.StaffID;
+      document.getElementById("fullName").value = s.FullName;
+      document.getElementById("jobRole").value = s.JobRole;
+      document.getElementById("hireDate").value = s.HireDate;
+      document.getElementById("salary").value = s.Salary;
+      document.getElementById("formTitle").textContent = `Edit Staff Member #${s.StaffID}`;
+      document.getElementById("submitBtn").textContent = "Save Changes";
+      document.getElementById("cancelEditBtn").style.display = "inline-block";
+    }
+
+    function resetForm() {
+      staffForm.reset();
+      document.getElementById("staffId").value = "0";
+      document.getElementById("formTitle").textContent = "Add New Staff Member";
+      document.getElementById("submitBtn").textContent = "Add Staff";
+      document.getElementById("cancelEditBtn").style.display = "none";
+    }
+
+    staffForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const staffId = Number(document.getElementById("staffId").value || 0);
+      const payload = {
+        StaffID: staffId,
+        FullName: document.getElementById("fullName").value,
+        JobRole: document.getElementById("jobRole").value,
+        HireDate: document.getElementById("hireDate").value,
+        Salary: Number(document.getElementById("salary").value),
+        IsActive: 1,
+      };
+
+      const res = await fetch("/api/staff", {
+        method: staffId > 0 ? "PUT" : "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!data.ok) {
+        showAlert((data.errors || [data.error || "Validation error"]).join(" "), true);
+        return;
+      }
+
+      showAlert(staffId > 0 ? "Staff record updated." : "New staff member added.");
+      resetForm();
+      loadStaff();
+    });
+
+    async function toggleStaff(staffId, isActive) {
+      await fetch("/api/staff", {
+        method: "PATCH",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ StaffID: staffId, IsActive: isActive }),
+      });
+      showAlert("Staff status updated.");
+      loadStaff();
+    }
+
+    async function deleteStaff(staffId) {
+      if (!confirm(`Delete Staff #${staffId}?`)) return;
+      await fetch(`/api/staff?id=${staffId}`, { method: "DELETE" });
+      showAlert("Staff record deleted.");
+      loadStaff();
+    }
+
+    searchInput.addEventListener("input", loadStaff);
+    activeOnlyCheck.addEventListener("change", loadStaff);
+    loadStaff();
+  </script>
+</body>
+</html>

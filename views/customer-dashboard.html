@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>My Dashboard — Boris Theater</title>
+  <link rel="stylesheet" href="/style.css" />
+  <style>
+    .dash-wrap { max-width: 1040px; margin: 36px auto; padding: 0 20px; }
+    .profile-card { background: #111827; border: 1px solid #1f2937; border-radius: 14px; padding: 22px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin-bottom: 24px; }
+    .table-card { background: #111827; border: 1px solid #1f2937; border-radius: 14px; padding: 22px; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    th, td { padding: 12px 10px; text-align: left; border-bottom: 1px solid #1f2937; }
+    th { color: #9ca3af; font-size: 0.85rem; text-transform: uppercase; }
+    .badge { background: rgba(245, 158, 11, 0.16); color: #fbbf24; padding: 4px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 600; }
+    .btn-gold { background: #f59e0b; color: #111827; font-weight: 700; padding: 9px 16px; border-radius: 8px; text-decoration: none; }
+    .btn-dark { background: #1f2937; color: #fff; padding: 9px 16px; border-radius: 8px; text-decoration: none; border: 1px solid #374151; }
+  </style>
+</head>
+<body>
+  <header style="display:flex;justify-content:space-between;align-items:center;padding:16px 32px;background:#0b0f19;border-bottom:1px solid #1f2937;">
+    <a href="/" style="font-weight:800;letter-spacing:1px;color:#fff;text-decoration:none;">BORIS THEATER</a>
+    <nav style="display:flex;gap:20px;align-items:center;">
+      <a href="/" style="color:#d1d5db;text-decoration:none;">Home</a>
+      <a href="/browse" style="color:#d1d5db;text-decoration:none;">Now Showing</a>
+      <a href="/customer/dashboard" style="color:#f59e0b;font-weight:700;text-decoration:none;">My Account</a>
+      <a href="/customer/logout" style="color:#9ca3af;text-decoration:none;">Sign Out</a>
+    </nav>
+  </header>
+
+  <main class="dash-wrap">
+    {{SUCCESS_BOX}}
+
+    <div class="profile-card">
+      <div>
+        <span class="badge">Customer #{{CUSTOMER_ID}} • {{LOYALTY_STATUS}}</span>
+        <h2 style="margin:8px 0 4px;">{{FULL_NAME}}</h2>
+        <p style="margin:0;color:#9ca3af;">{{EMAIL}} • {{PHONE}} • Joined {{DATE_JOINED}}</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;">
+        <a href="/customer/edit" class="btn-dark">Edit Profile</a>
+        <a href="/browse" class="btn-gold">+ Pick Show &amp; Seats</a>
+      </div>
+    </div>
+
+    <div class="table-card">
+      <h3 style="margin-top:0;">My Ticket Bookings</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Order #</th>
+            <th>Show</th>
+            <th>Date &amp; Time</th>
+            <th>Tickets</th>
+            <th>Reserved Seats</th>
+            <th>Total Paid</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {{ORDER_ROWS}}
+        </tbody>
+      </table>
+    </div>
+  </main>
+</body>
+</html>

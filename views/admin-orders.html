@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Manage Orders — Boris Theater Admin</title>
+  <link rel="stylesheet" href="/style.css" />
+  <style>
+    .admin-wrap { max-width: 1180px; margin: 32px auto; padding: 0 20px; }
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; margin-bottom: 22px; }
+    .kpi { background: #111827; border: 1px solid #1f2937; border-radius: 12px; padding: 18px; }
+    .kpi span { color: #9ca3af; font-size: 0.85rem; }
+    .kpi strong { display: block; font-size: 1.7rem; color: #f59e0b; margin-top: 4px; }
+    .panel { background: #111827; border: 1px solid #1f2937; border-radius: 14px; padding: 20px; overflow-x: auto; }
+    .filter-bar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+    .filter-bar input, .filter-bar select { padding: 9px 12px; border-radius: 8px; border: 1px solid #374151; background: #0b0f19; color: #fff; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 11px 10px; text-align: left; border-bottom: 1px solid #1f2937; font-size: 0.9rem; }
+    th { color: #9ca3af; font-size: 0.8rem; text-transform: uppercase; }
+    .badge { background: rgba(245, 158, 11, 0.16); color: #fbbf24; padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: 600; }
+    .btn { background: #f59e0b; color: #111827; font-weight: 700; padding: 8px 14px; border-radius: 8px; border: none; cursor: pointer; text-decoration: none; }
+    .btn-sm { padding: 5px 10px; font-size: 0.8rem; }
+    .btn-danger { background: #dc2626; color: #fff; }
+  </style>
+</head>
+<body>
+  <header style="display:flex;justify-content:space-between;align-items:center;padding:16px 32px;background:#0b0f19;border-bottom:1px solid #1f2937;flex-wrap:wrap;gap:12px;">
+    <a href="/admin" style="font-weight:800;letter-spacing:1px;color:#fff;text-decoration:none;">BORIS THEATER • ADMIN</a>
+    <nav style="display:flex;gap:18px;align-items:center;flex-wrap:wrap;">
+      <a href="/admin" style="color:#d1d5db;text-decoration:none;">Shows</a>
+      <a href="/admin/orders" style="color:#f59e0b;font-weight:700;text-decoration:none;">Orders</a>
+      <a href="/admin/customers" style="color:#d1d5db;text-decoration:none;">Customers</a>
+      <a href="/admin/staff" style="color:#d1d5db;text-decoration:none;">Staff</a>
+      <a href="/" style="color:#9ca3af;text-decoration:none;">Public Site</a>
+      <a href="/logout" style="color:#f87171;text-decoration:none;">Logout</a>
+    </nav>
+  </header>
+
+  <main class="admin-wrap">
+    {{SUCCESS_BOX}}
+
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:18px;">
+      <h1 style="margin:0;">Ticket Orders &amp; Revenue</h1>
+      <a href="/book" class="btn">+ New Box Office Booking</a>
+    </div>
+
+    <!-- Order KPIs -->
+    <div class="kpi-grid">
+      <div class="kpi"><span>Total Orders</span><strong>{{TOTAL_ORDERS}}</strong></div>
+      <div class="kpi"><span>Confirmed Bookings</span><strong>{{CONFIRMED_COUNT}}</strong></div>
+      <div class="kpi"><span>Paid Revenue</span><strong>{{TOTAL_REVENUE}} DKK</strong></div>
+    </div>
+
+    <div class="panel">
+      <form method="GET" action="/admin/orders" class="filter-bar">
+        <input type="text" name="search" value="{{SEARCH_ID}}" placeholder="Search Order #, customer, or show..." style="min-width:250px;" />
+        <select name="status">
+          <option value="ALL">All Statuses</option>
+          <option value="Confirmed">Confirmed</option>
+          <option value="Pending">Pending</option>
+          <option value="Cancelled">Cancelled</option>
+        </select>
+        <button type="submit" class="btn">Filter</button>
+        <a href="/admin/orders" style="padding:9px 12px;color:#9ca3af;text-decoration:none;">Reset</a>
+      </form>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Order #</th>
+            <th>Customer</th>
+            <th>Show</th>
+            <th>Tickets</th>
+            <th>Total</th>
+            <th>Payment</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {{ORDER_ROWS}}
+        </tbody>
+      </table>
+    </div>
+  </main>
+</body>
+</html>

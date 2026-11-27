@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Customer Login — Boris Theater</title>
+  <link rel="stylesheet" href="/style.css" />
+  <style>
+    .form-box { max-width: 440px; margin: 50px auto; background: #111827; border: 1px solid #1f2937; border-radius: 14px; padding: 28px; }
+    .field { margin-bottom: 16px; }
+    .field label { display: block; margin-bottom: 6px; font-weight: 600; color: #e5e7eb; }
+    .field input { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #374151; background: #0b0f19; color: #fff; box-sizing: border-box; }
+    .btn-gold { width: 100%; background: #f59e0b; color: #111827; font-weight: 700; padding: 12px; border: none; border-radius: 8px; cursor: pointer; font-size: 1rem; }
+  </style>
+</head>
+<body>
+  <header style="display:flex;justify-content:space-between;align-items:center;padding:16px 32px;background:#0b0f19;border-bottom:1px solid #1f2937;">
+    <a href="/" style="font-weight:800;letter-spacing:1px;color:#fff;text-decoration:none;">BORIS THEATER</a>
+    <nav style="display:flex;gap:20px;">
+      <a href="/" style="color:#d1d5db;text-decoration:none;">Home</a>
+      <a href="/browse" style="color:#d1d5db;text-decoration:none;">Now Showing</a>
+      <a href="/customer/portal" style="color:#f59e0b;text-decoration:none;">Customer Portal</a>
+    </nav>
+  </header>
+
+  <main class="form-box">
+    <h2 style="margin-top:0;">Customer Sign In</h2>
+    <p style="color:#9ca3af;font-size:0.9rem;margin-bottom:18px;">Sign in with your registered email to continue booking your seats.</p>
+
+    {{ERROR_BOX}}
+
+    <form method="POST" action="/customer/login">
+      <input type="hidden" name="returnTo" value="{{RETURN_TO}}" />
+
+      <div class="field">
+        <label for="emailAddress">Email Address</label>
+        <input type="email" id="emailAddress" name="emailAddress" value="{{EMAIL}}" placeholder="sofie@example.dk" required />
+      </div>
+
+      <button type="submit" class="btn-gold">Sign In &amp; Continue</button>
+    </form>
+
+    <p style="text-align:center;margin-top:16px;color:#9ca3af;font-size:0.9rem;">
+      New customer? <a href="/customer/register{{RETURN_QUERY}}" style="color:#f59e0b;font-weight:700;">Create an account →</a>
+    </p>
+  </main>
+</body>
+</html>

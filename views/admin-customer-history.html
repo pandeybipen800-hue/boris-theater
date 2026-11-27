@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Customer Order History — Boris Theater Admin</title>
+  <link rel="stylesheet" href="/style.css" />
+  <style>
+    .wrap { max-width: 960px; margin: 36px auto; padding: 0 20px; }
+    .card { background: #111827; border: 1px solid #1f2937; border-radius: 14px; padding: 22px; margin-bottom: 20px; overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 11px 10px; text-align: left; border-bottom: 1px solid #1f2937; }
+    th { color: #9ca3af; font-size: 0.8rem; text-transform: uppercase; }
+  </style>
+</head>
+<body>
+  <header style="display:flex;justify-content:space-between;align-items:center;padding:16px 32px;background:#0b0f19;border-bottom:1px solid #1f2937;">
+    <a href="/admin" style="font-weight:800;color:#fff;text-decoration:none;">BORIS THEATER • ADMIN</a>
+    <a href="/admin/customers" style="color:#f59e0b;text-decoration:none;">← Back to Customers</a>
+  </header>
+
+  <main class="wrap">
+    <div class="card">
+      <span style="color:#f59e0b;font-weight:700;font-size:0.85rem;">CUSTOMER #{{CUSTOMER_ID}} • {{LOYALTY_STATUS}}</span>
+      <h2 style="margin:6px 0 4px;">{{FULL_NAME}}</h2>
+      <p style="margin:0;color:#9ca3af;">{{EMAIL}} • {{PHONE}}</p>
+    </div>
+
+    <div class="card">
+      <h3 style="margin-top:0;">Ticket Purchase History</h3>
+      <table>
+        <thead>
+          <tr>
+            <th>Order #</th>
+            <th>Show Title</th>
+            <th>Show Date</th>
+            <th>Tickets</th>
+            <th>Total Amount</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody>
+          {{ORDER_ROWS}}
+        </tbody>
+      </table>
+    </div>
+  </main>
+</body>
+</html>
