@@ -32,6 +32,10 @@
                 <a href="/admin/add-show" class="btn">+ Add New Movie / Show</a>
             </div>
 
+            <!-- Error messages from dashboard actions -->
+            {{ ERROR_MSG }}
+
+            <!-- Dashboard statistics (clsShowCollection.GetStatistics) -->
             <div class="stats-row">
                 <div class="stat-box">
                     <div class="stat-num">{{ TOTAL_COUNT }}</div>
@@ -45,7 +49,42 @@
                     <div class="stat-num">{{ INACTIVE_COUNT }}</div>
                     <div class="stat-label">Cancelled / Hidden</div>
                 </div>
+                <div class="stat-box">
+                    <div class="stat-num">{{ NOW_COUNT }}</div>
+                    <div class="stat-label">Now Showing</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-num">{{ UPCOMING_COUNT }}</div>
+                    <div class="stat-label">Upcoming</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-num">{{ SOLDOUT_COUNT }}</div>
+                    <div class="stat-label">Sold Out</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-num">{{ SEAT_COUNT }}</div>
+                    <div class="stat-label">Seats Available</div>
+                </div>
             </div>
+
+            <!-- Staff search, status filter and CSV report -->
+            <form class="filter-panel" action="/admin" method="GET">
+                <div class="filter-grid">
+                    <div>
+                        <label style="margin-top:0;">Search Title</label>
+                        <input type="text" name="q" value="{{ SEARCH_VAL }}" placeholder="e.g. Ramayana">
+                    </div>
+                    <div>
+                        <label style="margin-top:0;">Status</label>
+                        <select name="status">{{ STATUS_OPTIONS }}</select>
+                    </div>
+                    <div style="display:flex; gap:8px;">
+                        <button type="submit" class="btn">Filter</button>
+                        <a href="/admin" class="btn btn-secondary">Reset</a>
+                        <a href="/admin/export-shows?{{ EXPORT_QUERY }}" class="btn btn-secondary">Download CSV</a>
+                    </div>
+                </div>
+            </form>
 
             <!-- Staff Management Table with Poster Thumbnails & Poster Delete Controls -->
             <table class="data-table">

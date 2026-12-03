@@ -87,6 +87,12 @@ Deno.serve({ port: PORT }, async (req: Request): Promise<Response> => {
     if (pathname === "/admin") {
       return await ShowController.getAdminDashboard(req);
     }
+    if (pathname === "/admin/export-shows") {
+      return ShowController.exportShows(req);
+    }
+    if (pathname === "/api/delete-show" && method === "POST") {
+      return await ShowController.handleDeleteShow(req);
+    }
     if (pathname === "/admin/add-show") {
       return method === "POST"
         ? await ShowController.handleAddShow(req)

@@ -1,34 +1,50 @@
-// CONTROLLER LAYER: showController.ts
+// PRESENTATION CONTROLLER: showController.ts   (Show Management - Bipen Pandey)
 // Connects HTTP routes to clsShow & clsShowCollection, renders full-frame 2:3 movie posters,
 // and keeps Audience View cleanly separated from Staff Box Office management.
 
-import { clsShow, ShowRecord } from "../models/clsShow.ts";
+import { clsShow, DEFAULT_POSTER, type ShowRecord } from "../models/clsShow.ts";
 import { clsShowCollection } from "../models/clsShowCollection.ts";
 
 export class ShowController {
+    // Replaces {{ KEY }} markers in one pass, so text typed by a user is never expanded again
     private static fillTemplate(
         html: string,
         data: Record<string, string>,
     ): string {
-        let output = html;
-        for (const [key, value] of Object.entries(data)) {
-            const pattern = new RegExp(`\\{\\{\\s*${key}\\s*\\}\\}`, "g");
-            output = output.replace(pattern, () => value);
-        }
-        return output;
+        return html.replace(
+            /\{\{\s*([A-Z_]+)\s*\}\}/g,
+            (marker, key) => Object.hasOwn(data, key) ? data[key] : marker,
+        );
     }
 
+    // Stops user text being treated as HTML (protects against XSS)
     private static escapeHtml(str: string): string {
         return str
             .replace(/&/g, "&amp;")
             .replace(/</g, "&lt;")
             .replace(/>/g, "&gt;")
-            .replace(/"/g, "&quot;");
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#39;");
     }
 
+    private static htmlPage(html: string): Response {
+        return new Response(html, { headers: { "content-type": "text/html; charset=utf-8" } });
+    }
+
+    private static redirect(location: string): Response {
+        return new Response(null, { status: 303, headers: { "Location": location } });
+    }
+
+    // The cookie must be exactly staff_auth=true
     private static isLoggedIn(req: Request): boolean {
         const cookie = req.headers.get("cookie") || "";
-        return cookie.includes("staff_auth=true");
+        return cookie.split(";").some((part) => part.trim() === "staff_auth=true");
+    }
+
+    // Strict number reading: "50abc" or an empty box becomes NaN, which validation rejects
+    private static parseNumber(value: FormDataEntryValue | null): number {
+        const text = value?.toString().trim() ?? "";
+        return text === "" ? NaN : Number(text);
     }
 
     private static authLink(loggedIn: boolean): string {
@@ -49,6 +65,9 @@ export class ShowController {
         if (!show.IsActive) {
             return `<span class="badge badge-archived">Cancelled</span>`;
         }
+        if (clsShowCollection.getScheduleCategory(show.ShowDate) === "Ended") {
+            return `<span class="badge badge-archived">Ended</span>`;
+        }
         if (show.AvailableSeats === 0) {
             return `<span class="badge badge-soldout">Sold Out</span>`;
         }
@@ -68,8 +87,7 @@ export class ShowController {
             "image/png": ".png",
             "image/webp": ".webp",
             "image/gif": ".gif",
-            "image/svg+xml": ".svg",
-        };
+        }; // SVG is not accepted because an SVG file can contain scripts
 
         const ext = allowedTypes[file.type];
         if (!ext) {
@@ -77,6 +95,10 @@ export class ShowController {
                 error:
                     "Poster must be a valid image file (JPG, PNG, WEBP, or GIF).",
             };
+        }
+
+        if (file.size > 5 * 1024 * 1024) {
+            return { error: "Poster image must be 5 MB or smaller." };
         }
 
         const fileName = `poster_${Date.now()}${ext}`;
@@ -237,7 +259,7 @@ export class ShowController {
     public static async getShowDetailsPage(req: Request): Promise<Response> {
         const loggedIn = this.isLoggedIn(req);
         const url = new URL(req.url);
-        const id = parseInt(url.searchParams.get("id") || "0");
+        const id = Number(url.searchParams.get("id"));
         const show = clsShow.FindByID(id);
 
         if (!show || !show.IsActive) {
@@ -253,6 +275,7 @@ export class ShowController {
             PRICE: show.TicketPrice.toFixed(2),
             PRICE_NUM: show.TicketPrice.toString(),
             SEATS: show.AvailableSeats.toString(),
+            SHOW_ID: show.ShowID.toString(),
             STATUS_BADGE: this.statusBadge(show),
         });
 
@@ -261,21 +284,46 @@ export class ShowController {
         });
     }
 
+    // Reads the dashboard search box and status list from the address bar
+    private static readAdminFilters(req: Request): { search: string; status: "all" | "active" | "inactive" } {
+        const params = new URL(req.url).searchParams;
+        const value = params.get("status");
+        return {
+            search: params.get("q") || "",
+            status: value === "active" || value === "inactive" ? value : "all",
+        };
+    }
+
+    // CSV DOWNLOAD of the shows currently listed on the dashboard (staff only)
+    public static exportShows(req: Request): Response {
+        if (!this.isLoggedIn(req)) return this.redirect("/login");
+        const shows = clsShowCollection.FilterShows(this.readAdminFilters(req));
+        return new Response(clsShowCollection.ExportShowsCsv(shows), {
+            headers: {
+                "content-type": "text/csv; charset=utf-8",
+                "content-disposition": 'attachment; filename="boris_shows.csv"',
+            },
+        });
+    }
+
     // STAFF BOX OFFICE DASHBOARD
-    public static async getAdminDashboard(req: Request): Promise<Response> {
+    public static async getAdminDashboard(req: Request, errors: string[] = []): Promise<Response> {
         if (!this.isLoggedIn(req)) {
             return await this.getLoginPage(
                 "Please log in as Staff to access the Box Office Dashboard.",
             );
         }
 
-        const allShows = clsShowCollection.FilterShows({ status: "all" });
-        const audits = clsShowCollection.GetAuditLogs();
+        const { search, status } = this.readAdminFilters(req);
+        const shows = clsShowCollection.FilterShows({ search, status });
+        const stats = clsShowCollection.GetStatistics();
+        const audits = clsShowCollection.GetAuditLogs(10);
 
-        const activeCount = allShows.filter((s) => s.IsActive).length;
-        const inactiveCount = allShows.length - activeCount;
+        const statusOptions = [["all", "All shows"], ["active", "Live only"], ["inactive", "Cancelled only"]]
+            .map(([value, label]) => `<option value="${value}" ${status === value ? "selected" : ""}>${label}</option>`)
+            .join("");
 
-        const adminRows = allShows.map((s) => `
+        const adminRows = shows.map((s) => `
       <tr>
         <td><img src="${
             this.escapeHtml(s.PosterPath)
@@ -310,12 +358,16 @@ export class ShowController {
                 : `<form action="/api/restore-show" method="POST" style="display:inline;">
                   <input type="hidden" name="id" value="${s.ShowID}">
                   <button type="submit" class="btn-restore">Restore</button>
+                </form>
+                <form action="/api/delete-show" method="POST" style="display:inline;" onsubmit="return confirm('Delete this show permanently?');">
+                  <input type="hidden" name="id" value="${s.ShowID}">
+                  <button type="submit" class="btn-delete">Delete</button>
                 </form>`
         }
           </div>
         </td>
       </tr>
-    `).join("");
+    `).join("") || `<tr><td colspan="8">No shows match this search.</td></tr>`;
 
         const auditRows = audits.map((a) => `
       <tr>
@@ -328,9 +380,17 @@ export class ShowController {
 
         const html = await Deno.readTextFile("./views/admin-dashboard.html");
         const finalHtml = this.fillTemplate(html, {
-            TOTAL_COUNT: allShows.length.toString(),
-            ACTIVE_COUNT: activeCount.toString(),
-            INACTIVE_COUNT: inactiveCount.toString(),
+            ERROR_MSG: this.formatErrors(errors),
+            TOTAL_COUNT: stats.total.toString(),
+            ACTIVE_COUNT: stats.active.toString(),
+            INACTIVE_COUNT: stats.cancelled.toString(),
+            SOLDOUT_COUNT: stats.soldOut.toString(),
+            NOW_COUNT: stats.nowShowing.toString(),
+            UPCOMING_COUNT: stats.upcoming.toString(),
+            SEAT_COUNT: stats.seatsAvailable.toString(),
+            SEARCH_VAL: this.escapeHtml(search),
+            STATUS_OPTIONS: statusOptions,
+            EXPORT_QUERY: this.escapeHtml(new URLSearchParams({ q: search, status }).toString()),
             ADMIN_ROWS: adminRows,
             AUDIT_ROWS: auditRows,
         });
@@ -360,8 +420,8 @@ export class ShowController {
             return new Response(null, {
                 status: 303,
                 headers: {
-                    "Location": "http://localhost:8000/admin",
-                    "Set-Cookie": "staff_auth=true; Path=/; HttpOnly",
+                    "Location": "/admin",
+                    "Set-Cookie": "staff_auth=true; Path=/; HttpOnly; SameSite=Lax",
                 },
             });
         }
@@ -374,172 +434,158 @@ export class ShowController {
         return new Response(null, {
             status: 303,
             headers: {
-                "Location": "http://localhost:8000/",
-                "Set-Cookie": "staff_auth=; Path=/; Max-Age=0",
+                "Location": "/",
+                "Set-Cookie": "staff_auth=; Path=/; Max-Age=0; SameSite=Lax",
             },
         });
     }
 
-    // ADD SHOW
+    // ADD SHOW (keeps what the user typed when validation fails)
     public static async getAddShowPage(
         req: Request,
         errors: string[] = [],
+        typed: Record<string, string> = {},
     ): Promise<Response> {
         if (!this.isLoggedIn(req)) {
             return await this.getLoginPage("Please log in as Staff first.");
         }
         const html = await Deno.readTextFile("./views/add-show.html");
-        return new Response(
-            this.fillTemplate(html, { ERROR_MSG: this.formatErrors(errors) }),
-            {
-                headers: { "content-type": "text/html; charset=utf-8" },
-            },
-        );
+        return this.htmlPage(this.fillTemplate(html, {
+            ERROR_MSG: this.formatErrors(errors),
+            TITLE: this.escapeHtml(typed.title ?? ""),
+            DATE: this.escapeHtml(typed.date ?? ""),
+            PRICE: this.escapeHtml(typed.price ?? ""),
+            SEATS: this.escapeHtml(typed.seats ?? ""),
+        }));
     }
 
     public static async handleAddShow(req: Request): Promise<Response> {
-        if (!this.isLoggedIn(req)) {
-            return Response.redirect("http://localhost:8000/login", 303);
-        }
+        if (!this.isLoggedIn(req)) return this.redirect("/login");
 
         const formData = await req.formData();
-        const upload = await this.saveUploadedPoster(
-            formData.get("posterFile"),
-        );
-        if (upload.error) return await this.getAddShowPage(req, [upload.error]);
+        const typed: Record<string, string> = {};
+        for (const key of ["title", "date", "price", "seats"]) {
+            typed[key] = formData.get(key)?.toString() ?? "";
+        }
+
+        const upload = await this.saveUploadedPoster(formData.get("posterFile"));
+        if (upload.error) return await this.getAddShowPage(req, [upload.error], typed);
 
         const show = new clsShow(
-            formData.get("title")?.toString() || "",
-            formData.get("date")?.toString() || "",
-            parseFloat(formData.get("price")?.toString() || "0"),
-            parseInt(formData.get("seats")?.toString() || "0"),
-            upload.path || "/posters/default-stage.svg",
+            typed.title,
+            typed.date,
+            this.parseNumber(formData.get("price")),
+            this.parseNumber(formData.get("seats")),
+            upload.path || DEFAULT_POSTER,
         );
 
         const result = show.AddShow();
-        if (result.success) {
-            return Response.redirect("http://localhost:8000/admin", 303);
-        }
-        return await this.getAddShowPage(req, result.errors);
+        if (result.success) return this.redirect("/admin");
+
+        // The show was not saved, so remove the file that was just uploaded
+        if (upload.path) clsShow.removePosterFile(upload.path);
+        return await this.getAddShowPage(req, result.errors, typed);
     }
 
     // EDIT SHOW
+    private static async renderEditPage(values: Record<string, string>, errors: string[]): Promise<Response> {
+        const html = await Deno.readTextFile("./views/edit-show.html");
+        const safe: Record<string, string> = { ERROR_MSG: this.formatErrors(errors) };
+        for (const [key, value] of Object.entries(values)) safe[key] = this.escapeHtml(value);
+        return this.htmlPage(this.fillTemplate(html, safe));
+    }
+
     public static async getEditShowPage(req: Request): Promise<Response> {
         if (!this.isLoggedIn(req)) {
             return await this.getLoginPage("Please log in as Staff first.");
         }
-
-        const url = new URL(req.url);
-        const id = parseInt(url.searchParams.get("id") || "0");
+        const id = Number(new URL(req.url).searchParams.get("id"));
         const show = clsShow.FindByID(id);
         if (!show) return new Response("Show not found", { status: 404 });
 
-        const html = await Deno.readTextFile("./views/edit-show.html");
-        const finalHtml = this.fillTemplate(html, {
-            ERROR_MSG: "",
+        return await this.renderEditPage({
             ID: show.ShowID.toString(),
-            POSTER_URL: this.escapeHtml(show.PosterPath),
-            TITLE: this.escapeHtml(show.ShowTitle),
+            POSTER_URL: show.PosterPath,
+            TITLE: show.ShowTitle,
             DATE: show.ShowDate,
             PRICE: show.TicketPrice.toString(),
             SEATS: show.AvailableSeats.toString(),
-        });
-        return new Response(finalHtml, {
-            headers: { "content-type": "text/html; charset=utf-8" },
-        });
+        }, []);
     }
 
     public static async handleEditShow(req: Request): Promise<Response> {
-        if (!this.isLoggedIn(req)) {
-            return Response.redirect("http://localhost:8000/login", 303);
-        }
+        if (!this.isLoggedIn(req)) return this.redirect("/login");
 
         const formData = await req.formData();
-        const id = parseInt(formData.get("id")?.toString() || "0");
-        const title = formData.get("title")?.toString() || "";
-        const date = formData.get("date")?.toString() || "";
-        const price = parseFloat(formData.get("price")?.toString() || "0");
-        const seats = parseInt(formData.get("seats")?.toString() || "0");
-        let posterPath = formData.get("existingPoster")?.toString() ||
-            "/posters/default-stage.svg";
+        const id = Number(formData.get("id"));
+        const existing = clsShow.FindByID(id); // the poster path comes from the database, not the form
+        if (!existing) return new Response("Show not found", { status: 404 });
+
+        const title = formData.get("title")?.toString() ?? "";
+        const date = formData.get("date")?.toString() ?? "";
+        const price = this.parseNumber(formData.get("price"));
+        const seats = this.parseNumber(formData.get("seats"));
         const removePoster = formData.get("removePoster") === "1";
-
-        if (removePoster) {
-            clsShow.RemovePoster(id);
-            posterPath = "/posters/default-stage.svg";
-        } else {
-            const upload = await this.saveUploadedPoster(
-                formData.get("posterFile"),
-            );
-            if (upload.error) {
-                const html = await Deno.readTextFile("./views/edit-show.html");
-                return new Response(
-                    this.fillTemplate(html, {
-                        ERROR_MSG: this.formatErrors([upload.error]),
-                        ID: id.toString(),
-                        POSTER_URL: this.escapeHtml(posterPath),
-                        TITLE: this.escapeHtml(title),
-                        DATE: this.escapeHtml(date),
-                        PRICE: price.toString(),
-                        SEATS: seats.toString(),
-                    }),
-                    { headers: { "content-type": "text/html; charset=utf-8" } },
-                );
-            }
-            if (upload.path) posterPath = upload.path;
-        }
-
-        const result = clsShow.UpdateShow(
-            id,
-            title,
-            date,
-            price,
-            seats,
-            posterPath,
-        );
-        if (result.success) {
-            return Response.redirect("http://localhost:8000/admin", 303);
-        }
-
-        const html = await Deno.readTextFile("./views/edit-show.html");
-        const finalHtml = this.fillTemplate(html, {
-            ERROR_MSG: this.formatErrors(result.errors),
+        const typed = {
             ID: id.toString(),
-            POSTER_URL: this.escapeHtml(posterPath),
-            TITLE: this.escapeHtml(title),
-            DATE: this.escapeHtml(date),
-            PRICE: price.toString(),
-            SEATS: seats.toString(),
-        });
-        return new Response(finalHtml, {
-            headers: { "content-type": "text/html; charset=utf-8" },
-        });
+            POSTER_URL: existing.PosterPath,
+            TITLE: title,
+            DATE: date,
+            PRICE: formData.get("price")?.toString() ?? "",
+            SEATS: formData.get("seats")?.toString() ?? "",
+        };
+
+        let posterPath = existing.PosterPath;
+        let uploadedPath = "";
+        if (!removePoster) {
+            const upload = await this.saveUploadedPoster(formData.get("posterFile"));
+            if (upload.error) return await this.renderEditPage(typed, [upload.error]);
+            if (upload.path) posterPath = uploadedPath = upload.path;
+        }
+
+        const result = clsShow.UpdateShow(id, title, date, price, seats, posterPath);
+        if (!result.success) {
+            if (uploadedPath) clsShow.removePosterFile(uploadedPath);
+            return await this.renderEditPage(typed, result.errors);
+        }
+
+        // Old posters are only removed after the new details were saved successfully
+        if (removePoster) clsShow.RemovePoster(id);
+        else if (uploadedPath) clsShow.removePosterFile(existing.PosterPath, id);
+        return this.redirect("/admin");
+    }
+
+    // Shared by the one-button actions on the dashboard
+    private static async readPostedId(req: Request): Promise<number> {
+        return Number((await req.formData()).get("id"));
     }
 
     public static async handleDeletePoster(req: Request): Promise<Response> {
-        if (!this.isLoggedIn(req)) {
-            return Response.redirect("http://localhost:8000/login", 303);
-        }
-        const formData = await req.formData();
-        clsShow.RemovePoster(parseInt(formData.get("id")?.toString() || "0"));
-        return Response.redirect("http://localhost:8000/admin", 303);
+        if (!this.isLoggedIn(req)) return this.redirect("/login");
+        clsShow.RemovePoster(await this.readPostedId(req));
+        return this.redirect("/admin");
     }
 
     public static async handleDeactivateShow(req: Request): Promise<Response> {
-        if (!this.isLoggedIn(req)) {
-            return Response.redirect("http://localhost:8000/login", 303);
-        }
-        const formData = await req.formData();
-        clsShow.DeactivateShow(parseInt(formData.get("id")?.toString() || "0"));
-        return Response.redirect("http://localhost:8000/admin", 303);
+        if (!this.isLoggedIn(req)) return this.redirect("/login");
+        clsShow.DeactivateShow(await this.readPostedId(req));
+        return this.redirect("/admin");
     }
 
     public static async handleRestoreShow(req: Request): Promise<Response> {
-        if (!this.isLoggedIn(req)) {
-            return Response.redirect("http://localhost:8000/login", 303);
-        }
-        const formData = await req.formData();
-        clsShow.RestoreShow(parseInt(formData.get("id")?.toString() || "0"));
-        return Response.redirect("http://localhost:8000/admin", 303);
+        if (!this.isLoggedIn(req)) return this.redirect("/login");
+        clsShow.RestoreShow(await this.readPostedId(req));
+        return this.redirect("/admin");
+    }
+
+    // PERMANENT DELETE (the middle layer decides whether it is allowed)
+    public static async handleDeleteShow(req: Request): Promise<Response> {
+        if (!this.isLoggedIn(req)) return this.redirect("/login");
+        const result = clsShow.DeleteShow(await this.readPostedId(req));
+        if (result.success) return this.redirect("/admin");
+        const dashboard = new Request(new URL("/admin", req.url), {
+            headers: { cookie: req.headers.get("cookie") ?? "" },
+        });
+        return await this.getAdminDashboard(dashboard, result.errors);
     }
 }

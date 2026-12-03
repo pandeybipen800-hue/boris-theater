@@ -19,19 +19,20 @@
         <div class="container">
             <h1>Add New Movie or Stage Show</h1>
             <div class="form-card">
+      <!-- Validation messages from clsShow.Validate() -->
       {{ ERROR_MSG }}
       <form action="/api/add-show" method="POST" enctype="multipart/form-data">
         <label>Movie / Show Title</label>
-        <input type="text" name="title" placeholder="e.g. Ramayana: Part 2">
+        <input type="text" name="title" value="{{ TITLE }}" placeholder="e.g. Ramayana: Part 2">
 
         <label>Performance Date (Within 30 days = Now Showing; Later = Upcoming)</label>
-        <input type="date" name="date">
+        <input type="date" name="date" value="{{ DATE }}">
 
         <label>Ticket Price ($)</label>
-        <input type="number" step="any" name="price" placeholder="55.00">
+        <input type="number" step="any" name="price" value="{{ PRICE }}" placeholder="55.00">
 
         <label>Available Seats</label>
-        <input type="number" name="seats" placeholder="140">
+        <input type="number" name="seats" value="{{ SEATS }}" placeholder="140">
 
         <label>Upload Movie Poster (Best: 2:3 Portrait e.g. 600×900px — any ratio fits full-frame)</label>
         <input type="file" name="posterFile" accept="image/*">

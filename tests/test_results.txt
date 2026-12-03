@@ -1,0 +1,477 @@
+Show Management test results - run on 03/12/2026, 14:03:01
+158 checks passed, 0 failed
+
+[PASS] TL-15 | Table structure | tblShow columns
+    expected: The 7 attributes of a show exist
+    actual:   ShowID INTEGER, ShowTitle TEXT, ShowDate TEXT, TicketPrice REAL, AvailableSeats INTEGER, PosterPath TEXT, IsActive INTEGER
+[PASS] TL-15 | Table structure | tblShowAudit columns
+    expected: AuditID, ShowID, ActionType, Details, CreatedAt exist
+    actual:   AuditID, ShowID, ActionType, Details, CreatedAt
+[PASS] TL-15 | Test data | rows in tblShow before testing
+    expected: At least 1 show is present
+    actual:   4 shows found
+[PASS] TL-01 | Extreme Min | empty string
+    expected: Rejected - message contains "at least 2 characters"
+    actual:   REJECTED - Movie / Show Title must be at least 2 characters long.
+[PASS] TL-01 | Min -1 | 1 character "A"
+    expected: Rejected - message contains "at least 2 characters"
+    actual:   REJECTED - Movie / Show Title must be at least 2 characters long.
+[PASS] TL-01 | Min (Boundary) | 2 characters "Up"
+    expected: Accepted - no validation errors
+    actual:   ACCEPTED - Validate() returned no errors
+[PASS] TL-01 | Min +1 | 3 characters "Cat"
+    expected: Accepted - no validation errors
+    actual:   ACCEPTED - Validate() returned no errors
+[PASS] TL-01 | Max -1 | 99 characters
+    expected: Accepted - no validation errors
+    actual:   ACCEPTED - Validate() returned no errors
+[PASS] TL-01 | Max (Boundary) | 100 characters
+    expected: Accepted - no validation errors
+    actual:   ACCEPTED - Validate() returned no errors
+[PASS] TL-01 | Max +1 | 101 characters
+    expected: Rejected - message contains "100 characters or fewer"
+    actual:   REJECTED - Movie / Show Title must be 100 characters or fewer.
+[PASS] TL-01 | Mid | typical title "Romeo and Juliet"
+    expected: Accepted - no validation errors
+    actual:   ACCEPTED - Validate() returned no errors
+[PASS] TL-01 | Extreme Max | 5,000 characters
+    expected: Rejected - message contains "100 characters or fewer"
+    actual:   REJECTED - Movie / Show Title must be 100 characters or fewer.
+[PASS] TL-01 | Invalid data type | number 12345 instead of text
+    expected: Rejected - message contains "must be text"
+    actual:   REJECTED - Movie / Show Title must be text.
+[PASS] TL-01 | Other tests | spaces only (trims to 0)
+    expected: Rejected - message contains "at least 2 characters"
+    actual:   REJECTED - Movie / Show Title must be at least 2 characters long.
+[PASS] TL-01 | Other tests | padded "  Up  " (trims to 2)
+    expected: Accepted - no validation errors
+    actual:   ACCEPTED - Validate() returned no errors
+[PASS] TL-01 | Other tests | Danish letters "Rødgrød på Scenen"
+    expected: Accepted - no validation errors
+    actual:   ACCEPTED - Validate() returned no errors
+[PASS] TL-01 | Other tests | apostrophe "A Midsummer Night's Dream"
+    expected: Accepted - no validation errors
+    actual:   ACCEPTED - Validate() returned no errors
+[PASS] TL-02 | Extreme Min | 0001-01-01 (real date, far too early)
+    expected: Rejected - message contains "between 2000-01-01 and 2100-12-31"
+    actual:   REJECTED - Show Date must be between 2000-01-01 and 2100-12-31.
+[PASS] TL-02 | Min -1 | 1999-12-31
+    expected: Rejected - message contains "between 2000-01-01 and 2100-12-31"
+    actual:   REJECTED - Show Date must be between 2000-01-01 and 2100-12-31.
+[PASS] TL-02 | Min (Boundary) | 2000-01-01
+    expected: Accepted - no validation errors
+    actual:   ACCEPTED - Validate() returned no errors
+[PASS] TL-02 | Min +1 | 2000-01-02
+    expected: Accepted - no validation errors
+    actual:   ACCEPTED - Validate() returned no errors
+[PASS] TL-02 | Max -1 | 2100-12-30
+    expected: Accepted - no validation errors
+    actual:   ACCEPTED - Validate() returned no errors
+[PASS] TL-02 | Max (Boundary) | 2100-12-31
+    expected: Accepted - no validation errors
+    actual:   ACCEPTED - Validate() returned no errors
+[PASS] TL-02 | Max +1 | 2101-01-01
+    expected: Rejected - message contains "between 2000-01-01 and 2100-12-31"
+    actual:   REJECTED - Show Date must be between 2000-01-01 and 2100-12-31.
+[PASS] TL-02 | Mid | 2026-12-25
+    expected: Accepted - no validation errors
+    actual:   ACCEPTED - Validate() returned no errors
+[PASS] TL-02 | Extreme Max | 9999-12-31
+    expected: Rejected - message contains "between 2000-01-01 and 2100-12-31"
+    actual:   REJECTED - Show Date must be between 2000-01-01 and 2100-12-31.
+[PASS] TL-02 | Invalid data type | number 20261225 instead of text
+    expected: Rejected - message contains "valid Show Date"
+    actual:   REJECTED - Please select a valid Show Date (YYYY-MM-DD).
+[PASS] TL-02 | Other tests | empty string
+    expected: Rejected - message contains "valid Show Date"
+    actual:   REJECTED - Please select a valid Show Date (YYYY-MM-DD).
+[PASS] TL-02 | Other tests | wrong order 25-12-2026
+    expected: Rejected - message contains "valid Show Date"
+    actual:   REJECTED - Please select a valid Show Date (YYYY-MM-DD).
+[PASS] TL-02 | Other tests | impossible day 2026-02-30
+    expected: Rejected - message contains "valid Show Date"
+    actual:   REJECTED - Please select a valid Show Date (YYYY-MM-DD).
+[PASS] TL-02 | Other tests | impossible month 2026-13-01
+    expected: Rejected - message contains "valid Show Date"
+    actual:   REJECTED - Please select a valid Show Date (YYYY-MM-DD).
+[PASS] TL-02 | Other tests | month zero 2026-00-10
+    expected: Rejected - message contains "valid Show Date"
+    actual:   REJECTED - Please select a valid Show Date (YYYY-MM-DD).
+[PASS] TL-02 | Other tests | 31 April 2026-04-31
+    expected: Rejected - message contains "valid Show Date"
+    actual:   REJECTED - Please select a valid Show Date (YYYY-MM-DD).
+[PASS] TL-02 | Other tests | leap day 2028-02-29
+    expected: Accepted - no validation errors
+    actual:   ACCEPTED - Validate() returned no errors
+[PASS] TL-02 | Other tests | not a leap year 2027-02-29
+    expected: Rejected - message contains "valid Show Date"
+    actual:   REJECTED - Please select a valid Show Date (YYYY-MM-DD).
+[PASS] TL-02 | Other tests | no zero padding 2026-2-5
+    expected: Rejected - message contains "valid Show Date"
+    actual:   REJECTED - Please select a valid Show Date (YYYY-MM-DD).
+[PASS] TL-02 | Other tests | SQL text after the date
+    expected: Rejected - message contains "valid Show Date"
+    actual:   REJECTED - Please select a valid Show Date (YYYY-MM-DD).
+[PASS] TL-03 | Extreme Min | -1,000,000
+    expected: Rejected - message contains "between $0.01 and $10,000.00"
+    actual:   REJECTED - Ticket Price must be between $0.01 and $10,000.00.
+[PASS] TL-03 | Min -1 | 0.00
+    expected: Rejected - message contains "between $0.01 and $10,000.00"
+    actual:   REJECTED - Ticket Price must be between $0.01 and $10,000.00.
+[PASS] TL-03 | Min (Boundary) | 0.01
+    expected: Accepted - no validation errors
+    actual:   ACCEPTED - Validate() returned no errors
+[PASS] TL-03 | Min +1 | 0.02
+    expected: Accepted - no validation errors
+    actual:   ACCEPTED - Validate() returned no errors
+[PASS] TL-03 | Max -1 | 9,999.99
+    expected: Accepted - no validation errors
+    actual:   ACCEPTED - Validate() returned no errors
+[PASS] TL-03 | Max (Boundary) | 10,000.00
+    expected: Accepted - no validation errors
+    actual:   ACCEPTED - Validate() returned no errors
+[PASS] TL-03 | Max +1 | 10,000.01
+    expected: Rejected - message contains "between $0.01 and $10,000.00"
+    actual:   REJECTED - Ticket Price must be between $0.01 and $10,000.00.
+[PASS] TL-03 | Mid | 5,000.00
+    expected: Accepted - no validation errors
+    actual:   ACCEPTED - Validate() returned no errors
+[PASS] TL-03 | Extreme Max | 1,000,000,000,000
+    expected: Rejected - message contains "between $0.01 and $10,000.00"
+    actual:   REJECTED - Ticket Price must be between $0.01 and $10,000.00.
+[PASS] TL-03 | Invalid data type | not a number (NaN)
+    expected: Rejected - message contains "must be a number"
+    actual:   REJECTED - Ticket Price must be a number.
+[PASS] TL-03 | Invalid data type | text "20" instead of a number
+    expected: Rejected - message contains "must be a number"
+    actual:   REJECTED - Ticket Price must be a number.
+[PASS] TL-03 | Other tests | Infinity
+    expected: Rejected - message contains "must be a number"
+    actual:   REJECTED - Ticket Price must be a number.
+[PASS] TL-03 | Other tests | 3 decimal places 20.555
+    expected: Rejected - message contains "at most 2 decimal places"
+    actual:   REJECTED - Ticket Price can have at most 2 decimal places.
+[PASS] TL-03 | Other tests | typical price 19.99
+    expected: Accepted - no validation errors
+    actual:   ACCEPTED - Validate() returned no errors
+[PASS] TL-04 | Extreme Min | -1,000,000
+    expected: Rejected - message contains "between 0 and 1,000"
+    actual:   REJECTED - Available Seats must be between 0 and 1,000.
+[PASS] TL-04 | Min -1 | -1
+    expected: Rejected - message contains "between 0 and 1,000"
+    actual:   REJECTED - Available Seats must be between 0 and 1,000.
+[PASS] TL-04 | Min (Boundary) | 0 (sold out)
+    expected: Accepted - no validation errors
+    actual:   ACCEPTED - Validate() returned no errors
+[PASS] TL-04 | Min +1 | 1
+    expected: Accepted - no validation errors
+    actual:   ACCEPTED - Validate() returned no errors
+[PASS] TL-04 | Max -1 | 999
+    expected: Accepted - no validation errors
+    actual:   ACCEPTED - Validate() returned no errors
+[PASS] TL-04 | Max (Boundary) | 1,000
+    expected: Accepted - no validation errors
+    actual:   ACCEPTED - Validate() returned no errors
+[PASS] TL-04 | Max +1 | 1,001
+    expected: Rejected - message contains "between 0 and 1,000"
+    actual:   REJECTED - Available Seats must be between 0 and 1,000.
+[PASS] TL-04 | Mid | 500
+    expected: Accepted - no validation errors
+    actual:   ACCEPTED - Validate() returned no errors
+[PASS] TL-04 | Extreme Max | 1,000,000,000
+    expected: Rejected - message contains "between 0 and 1,000"
+    actual:   REJECTED - Available Seats must be between 0 and 1,000.
+[PASS] TL-04 | Invalid data type | not a number (NaN)
+    expected: Rejected - message contains "whole number"
+    actual:   REJECTED - Available Seats must be a whole number.
+[PASS] TL-04 | Invalid data type | text "50" instead of a number
+    expected: Rejected - message contains "whole number"
+    actual:   REJECTED - Available Seats must be a whole number.
+[PASS] TL-04 | Other tests | decimal 12.5
+    expected: Rejected - message contains "whole number"
+    actual:   REJECTED - Available Seats must be a whole number.
+[PASS] TL-04 | Other tests | Infinity
+    expected: Rejected - message contains "whole number"
+    actual:   REJECTED - Available Seats must be a whole number.
+[PASS] TL-05 | Min (Boundary) | false (cancelled show)
+    expected: Accepted - no validation errors
+    actual:   ACCEPTED - Validate() returned no errors
+[PASS] TL-05 | Max (Boundary) | true (live show)
+    expected: Accepted - no validation errors
+    actual:   ACCEPTED - Validate() returned no errors
+[PASS] TL-05 | Invalid data type | text "yes"
+    expected: Rejected - message contains "true or false"
+    actual:   REJECTED - Show status (IsActive) must be true or false.
+[PASS] TL-05 | Invalid data type | number 1
+    expected: Rejected - message contains "true or false"
+    actual:   REJECTED - Show status (IsActive) must be true or false.
+[PASS] TL-05 | Invalid data type | null
+    expected: Rejected - message contains "true or false"
+    actual:   REJECTED - Show status (IsActive) must be true or false.
+[PASS] TL-06 | Mid | bundled poster /posters/hamlet.svg
+    expected: Accepted - no validation errors
+    actual:   ACCEPTED - Validate() returned no errors
+[PASS] TL-06 | Mid | uploaded poster /uploads/poster_123.jpg
+    expected: Accepted - no validation errors
+    actual:   ACCEPTED - Validate() returned no errors
+[PASS] TL-06 | Other tests | path traversal /uploads/../../server.ts
+    expected: Rejected - message contains "Poster path is not valid"
+    actual:   REJECTED - Poster path is not valid.
+[PASS] TL-06 | Other tests | external web address
+    expected: Rejected - message contains "Poster path is not valid"
+    actual:   REJECTED - Poster path is not valid.
+[PASS] TL-06 | Other tests | javascript: address
+    expected: Rejected - message contains "Poster path is not valid"
+    actual:   REJECTED - Poster path is not valid.
+[PASS] TL-06 | Other tests | file name with a space
+    expected: Rejected - message contains "Poster path is not valid"
+    actual:   REJECTED - Poster path is not valid.
+[PASS] TL-06 | Invalid data type | number 42
+    expected: Rejected - message contains "Poster path is not valid"
+    actual:   REJECTED - Poster path is not valid.
+[PASS] TL-07 | Valid add | title with extra spaces, 2027-06-15, 35.50, 120 seats
+    expected: Saved with spaces trimmed and an ADD audit row
+    actual:   success=true; saved "ZZTEST Hamlet Live" on 2027-06-15; audit ADD: Scheduled "ZZTEST Hamlet Live" on 2027-06-15 ($35.50).
+[PASS] TL-07 | All fields invalid | title "A", date 2026-02-30, price 0, seats -1
+    expected: Rejected with 4 messages; nothing inserted
+    actual:   success=false; Movie / Show Title must be at least 2 characters long. | Please select a valid Show Date (YYYY-MM-DD). | Ticket Price must be between $0.01 and $10,000.00. | Available Seats must be between 0 and 1,000.; rows 5 -> 5
+[PASS] TL-07 | Duplicate | same title in different letter case, same date
+    expected: Rejected - already scheduled
+    actual:   success=false; "zztest hamlet LIVE" is already scheduled on 2027-06-15.
+[PASS] TL-07 | Second performance | same title, next day
+    expected: Accepted
+    actual:   success=true
+[PASS] TL-08 | Find existing show | ID of a newly added show
+    expected: Full record returned
+    actual:   "ZZTEST Find Me", 2027-06-15, price 25
+[PASS] TL-08 | Find invalid IDs | 0, -1, 999999999, NaN, 1.5
+    expected: null for every one
+    actual:   0: null; -1: null; 999999999: null; NaN: null; 1.5: null
+[PASS] TL-08 | Valid update | new date 2027-06-27, price 40, seats 80
+    expected: Saved and UPDATE audited
+    actual:   success=true; date 2027-06-27, price 40, seats 80
+[PASS] TL-08 | Invalid update | every value wrong
+    expected: Rejected; stored record unchanged
+    actual:   success=false; 5 errors; stored price still 40
+[PASS] TL-08 | Update into a duplicate | rename to another show's title and date
+    expected: Rejected - already scheduled
+    actual:   success=false; "ZZTEST Other Show" is already scheduled on 2027-07-01.
+[PASS] TL-08 | Update unknown show | ID 987654321
+    expected: "Show not found." and no audit row
+    actual:   success=false; Show not found.; new audit rows: 0
+[PASS] TL-09 | Cancel a live show | DeactivateShow(id)
+    expected: Hidden from audience, record kept
+    actual:   returned true; visible to audience: false; record kept: true
+[PASS] TL-09 | Cancel twice | DeactivateShow(id) again
+    expected: No change, no extra audit row
+    actual:   returned false; new audit rows: 0
+[PASS] TL-09 | Restore | RestoreShow(id)
+    expected: Visible again
+    actual:   returned true; visible to audience: true
+[PASS] TL-09 | Audit history | GetAuditLogs for this show
+    expected: Newest first: RESTORE, CANCEL, ADD
+    actual:   RESTORE, CANCEL, ADD
+[PASS] TL-09 | Unknown show | cancel and restore ID 987654321
+    expected: Both return false
+    actual:   cancel false; restore false
+[PASS] TL-10 | Remove custom poster | show with an uploaded poster
+    expected: File deleted, default poster restored
+    actual:   returned true; poster now /posters/default-stage.svg; file still on disk: false
+[PASS] TL-10 | Remove again | poster is already the default
+    expected: No change
+    actual:   returned false
+[PASS] TL-11 | Default list | no options (live shows by date)
+    expected: Alpha, Bravo, Charlie, Delta, 100X WildXCard
+    actual:   Alpha, Bravo, Charlie, Delta, 100X WildXCard
+[PASS] TL-11 | All statuses | status = all
+    expected: Alpha, Bravo, Charlie, Delta, 100% Wild_Card, 100X WildXCard
+    actual:   Alpha, Bravo, Charlie, Delta, 100% Wild_Card, 100X WildXCard
+[PASS] TL-11 | Cancelled only | status = inactive
+    expected: 100% Wild_Card
+    actual:   100% Wild_Card
+[PASS] TL-11 | Now Showing | today fixed at 2026-12-03
+    expected: Bravo, Charlie
+    actual:   Bravo, Charlie
+[PASS] TL-11 | Upcoming | dates after 2027-01-02
+    expected: Delta, 100X WildXCard
+    actual:   Delta, 100X WildXCard
+[PASS] TL-11 | Seats available | availableOnly = true
+    expected: Alpha, Charlie, Delta, 100X WildXCard
+    actual:   Alpha, Charlie, Delta, 100X WildXCard
+[PASS] TL-11 | Maximum price | maxPrice = 20
+    expected: Alpha, Charlie, 100X WildXCard
+    actual:   Alpha, Charlie, 100X WildXCard
+[PASS] TL-11 | Sort low to high | sortBy = price_asc
+    expected: Alpha, 100X WildXCard, Charlie, Bravo, Delta
+    actual:   Alpha, 100X WildXCard, Charlie, Bravo, Delta
+[PASS] TL-11 | Sort high to low | sortBy = price_desc
+    expected: Delta, Bravo, Charlie, 100X WildXCard, Alpha
+    actual:   Delta, Bravo, Charlie, 100X WildXCard, Alpha
+[PASS] TL-11 | Find by ID | showId of Charlie
+    expected: Charlie
+    actual:   Charlie
+[PASS] TL-11 | Search | lower case "zztest bravo"
+    expected: Bravo
+    actual:   Bravo
+[PASS] TL-11 | Wildcards are literal | search "100% Wild_Card"
+    expected: 100% Wild_Card
+    actual:   100% Wild_Card
+[PASS] TL-11 | Combined filters | upcoming + max price 20
+    expected: 100X WildXCard
+    actual:   100X WildXCard
+[PASS] TL-11 | No match | search "ZZTEST Nothing"
+    expected: (none)
+    actual:   (none)
+[PASS] TL-11 | Schedule boundaries | yesterday, today, today+30, today+31 (today = 2026-12-03)
+    expected: Ended, Now Showing, Now Showing, Upcoming
+    actual:   2026-12-02: Ended; 2026-12-03: Now Showing; 2027-01-02: Now Showing; 2027-01-03: Upcoming
+[PASS] TL-12 | Statistics | add 3 shows (2 live, 1 cancelled, 1 sold out)
+    expected: total/live/cancelled/sold out/now/upcoming/seats change by 3/2/1/1/1/1/5
+    actual:   3/2/1/1/1/1/5
+[PASS] TL-09 | Audit limit | limits 0, -5 and 100000
+    expected: 1 row, 1 row, no more than 500
+    actual:   1 row, 1 row, 2 rows
+[PASS] TL-12 | CSV header | first line
+    expected: The 7 column names
+    actual:   ShowID,ShowTitle,ShowDate,TicketPrice,AvailableSeats,Status,Schedule
+[PASS] TL-12 | CSV special characters | title with comma and quotes
+    expected: Cell quoted, inner quotes doubled
+    actual:   1,"Comma, ""Quote"" Title",2026-12-25,25.00,10,Live,Now Showing
+[PASS] TL-12 | CSV formula injection | title starting with =
+    expected: Apostrophe added so Excel shows text
+    actual:   2,"'=HYPERLINK(""http://evil"")",2026-12-25,25.00,10,Cancelled,Now Showing
+[PASS] TL-13 | SQL injection in title | ZZTEST'; DROP TABLE tblShow; --
+    expected: Stored as plain text; table survives
+    actual:   stored "ZZTEST'; DROP TABLE tblShow; --"; tblShow has 5 rows
+[PASS] TL-13 | SQL injection in search | ' OR '1'='1
+    expected: 0 rows returned
+    actual:   0 rows
+[PASS] TL-13 | SQL injection in search | x' UNION SELECT * FROM tblStaff --
+    expected: 0 rows returned
+    actual:   0 rows
+[PASS] TL-13 | Script injection (XSS) | browse page
+    expected: Shown as text, never run as a script
+    actual:   raw script present: false; escaped text present: true
+[PASS] TL-13 | Script injection (XSS) | details page
+    expected: Shown as text, never run as a script
+    actual:   raw script present: false; escaped text present: true
+[PASS] TL-13 | Script injection (XSS) | admin page
+    expected: Shown as text, never run as a script
+    actual:   raw script present: false; escaped text present: true
+[PASS] TL-13 | Script injection (XSS) | edit page
+    expected: Shown as text, never run as a script
+    actual:   raw script present: false; escaped text present: true
+[PASS] TL-13 | Template injection | title containing {{ AUDIT_ROWS }}
+    expected: Shown literally
+    actual:   literal text shown: true
+[PASS] TL-14 | Correct login | admin / boris123
+    expected: Redirect to /admin with staff cookie
+    actual:   HTTP 303 -> /admin; staff_auth=true; Path=/; HttpOnly; SameSite=Lax
+[PASS] TL-14 | Wrong password | "admin" / "wrong"
+    expected: Refused with message, no cookie
+    actual:   HTTP 200; error shown: true; cookie set: false
+[PASS] TL-14 | Empty login | "" / ""
+    expected: Refused with message, no cookie
+    actual:   HTTP 200; error shown: true; cookie set: false
+[PASS] TL-14 | SQL injection in login | "' OR 1=1 --" / "x"
+    expected: Refused with message, no cookie
+    actual:   HTTP 200; error shown: true; cookie set: false
+[PASS] TL-14 | Logout | handleLogout()
+    expected: Cookie cleared, redirect to main menu
+    actual:   HTTP 303 -> /; staff_auth=; Path=/; Max-Age=0; SameSite=Lax
+[PASS] TL-14 | Open /admin without login | (no cookie)
+    expected: Login page, no show data
+    actual:   refused
+[PASS] TL-14 | Open /admin without login | staff_auth=false
+    expected: Login page, no show data
+    actual:   refused
+[PASS] TL-14 | Open /admin without login | xstaff_auth=true
+    expected: Login page, no show data
+    actual:   refused
+[PASS] TL-14 | Open /admin without login | staff_auth=truex
+    expected: Login page, no show data
+    actual:   refused
+[PASS] TL-14 | Staff action without login | add
+    expected: Redirect to /login, data unchanged
+    actual:   HTTP 303 -> /login; show unchanged: true
+[PASS] TL-14 | Staff action without login | edit
+    expected: Redirect to /login, data unchanged
+    actual:   HTTP 303 -> /login; show unchanged: true
+[PASS] TL-14 | Staff action without login | cancel
+    expected: Redirect to /login, data unchanged
+    actual:   HTTP 303 -> /login; show unchanged: true
+[PASS] TL-14 | Staff action without login | delete
+    expected: Redirect to /login, data unchanged
+    actual:   HTTP 303 -> /login; show unchanged: true
+[PASS] TL-14 | Staff action without login | CSV export
+    expected: Redirect to /login, data unchanged
+    actual:   HTTP 303 -> /login; show unchanged: true
+[PASS] TL-07 | Add form - invalid | seats typed as 50abc
+    expected: Error "whole number"; typed title kept
+    actual:   HTTP 200; Available Seats must be a whole number.
+[PASS] TL-07 | Add form - invalid | seats typed as 12.5
+    expected: Error "whole number"; typed title kept
+    actual:   HTTP 200; Available Seats must be a whole number.
+[PASS] TL-07 | Add form - invalid | price left empty
+    expected: Error "must be a number"; typed title kept
+    actual:   HTTP 200; Ticket Price must be a number.
+[PASS] TL-07 | Add form - invalid | date 2026-02-30
+    expected: Error "valid Show Date"; typed title kept
+    actual:   HTTP 200; Please select a valid Show Date (YYYY-MM-DD).
+[PASS] TL-07 | Add form - valid | all fields correct
+    expected: Saved; redirect to /admin
+    actual:   HTTP 303 -> /admin
+[PASS] TL-07 | Add form - duplicate | submit the same show again
+    expected: Clear duplicate message
+    actual:   "ZZTEST Form Show" is already scheduled on 2027-06-25.
+[PASS] TL-08 | Edit form - invalid | price -4
+    expected: Error shown; record unchanged
+    actual:   Ticket Price must be between $0.01 and $10,000.00.; stored price 25
+[PASS] TL-08 | Edit form - valid | price 30, seats 60
+    expected: Saved; redirect to /admin
+    actual:   HTTP 303 -> /admin; stored price 30
+[PASS] TL-12 | CSV download | staff, search "ZZTEST Form"
+    expected: CSV file with header + 1 show
+    actual:   text/csv; charset=utf-8; 2 lines
+[PASS] TL-10 | Delete a live show | show is still live
+    expected: Refused - cancel first
+    actual:   success=false; Cancel the show before deleting it permanently.
+[PASS] TL-10 | Delete a show with orders | cancelled show with 1 ticket order
+    expected: Refused with message on dashboard
+    actual:   This show has ticket orders, so it cannot be deleted.
+[PASS] TL-10 | Delete a cancelled show | no orders
+    expected: Record removed and DELETE audited
+    actual:   success=true; FindByID -> null; audit DELETE
+[PASS] TL-10 | Delete unknown show | ID 987654321
+    expected: "Show not found."
+    actual:   Show not found.
+[PASS] TL-17 | Book 2 seats | seats A1, A2 on a 10-seat show
+    expected: Order saved; seats 10 -> 8
+    actual:   ok=true; seats now 8
+[PASS] TL-17 | Book too many | 9 seats when 8 remain
+    expected: Refused; seats unchanged
+    actual:   ok=false; Only 8 seats left for this show.
+[PASS] TL-17 | Book a cancelled show | after DeactivateShow
+    expected: Refused
+    actual:   ok=false; This show is no longer active for booking.
+[PASS] TL-16 | Main menu | GET /
+    expected: Page loads with no unfilled markers
+    actual:   HTTP 200; unfilled markers: false
+[PASS] TL-16 | Browse search | search "ZZTEST Page"
+    expected: Exactly 1 performance listed
+    actual:   1 performance listed: true
+[PASS] TL-16 | Seat page uses the right show | GET /show?id=32
+    expected: Seat map receives this show's ID
+    actual:   page contains Number("32"): true
+[PASS] TL-16 | Unavailable show | cancelled show, and id=abc
+    expected: HTTP 404 for both
+    actual:   cancelled: HTTP 404; abc: HTTP 404
+[PASS] TL-06 | Upload SVG | SVG file
+    expected: Refused (SVG can hold scripts)
+    actual:   Poster must be a valid image file (JPG, PNG, WEBP, or GIF).
+[PASS] TL-06 | Upload too large | PNG of 5 MB + 1 byte
+    expected: Refused
+    actual:   Poster image must be 5 MB or smaller.
+[PASS] TL-06 | Upload PNG | small PNG file
+    expected: Saved in /uploads/
+    actual:   HTTP 303 -> /admin; /uploads/poster_1796302981326.png; file on disk: true

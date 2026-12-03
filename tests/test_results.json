@@ -1,0 +1,1269 @@
+{
+ "testedOn": "03/12/2026, 14:03:01",
+ "rows": [
+  {
+   "log": "TL-15",
+   "type": "Table structure",
+   "data": "tblShow columns",
+   "expected": "The 7 attributes of a show exist",
+   "actual": "ShowID INTEGER, ShowTitle TEXT, ShowDate TEXT, TicketPrice REAL, AvailableSeats INTEGER, PosterPath TEXT, IsActive INTEGER",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-15",
+   "type": "Table structure",
+   "data": "tblShowAudit columns",
+   "expected": "AuditID, ShowID, ActionType, Details, CreatedAt exist",
+   "actual": "AuditID, ShowID, ActionType, Details, CreatedAt",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-15",
+   "type": "Test data",
+   "data": "rows in tblShow before testing",
+   "expected": "At least 1 show is present",
+   "actual": "4 shows found",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-01",
+   "type": "Extreme Min",
+   "data": "empty string",
+   "expected": "Rejected - message contains \"at least 2 characters\"",
+   "actual": "REJECTED - Movie / Show Title must be at least 2 characters long.",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-01",
+   "type": "Min -1",
+   "data": "1 character \"A\"",
+   "expected": "Rejected - message contains \"at least 2 characters\"",
+   "actual": "REJECTED - Movie / Show Title must be at least 2 characters long.",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-01",
+   "type": "Min (Boundary)",
+   "data": "2 characters \"Up\"",
+   "expected": "Accepted - no validation errors",
+   "actual": "ACCEPTED - Validate() returned no errors",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-01",
+   "type": "Min +1",
+   "data": "3 characters \"Cat\"",
+   "expected": "Accepted - no validation errors",
+   "actual": "ACCEPTED - Validate() returned no errors",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-01",
+   "type": "Max -1",
+   "data": "99 characters",
+   "expected": "Accepted - no validation errors",
+   "actual": "ACCEPTED - Validate() returned no errors",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-01",
+   "type": "Max (Boundary)",
+   "data": "100 characters",
+   "expected": "Accepted - no validation errors",
+   "actual": "ACCEPTED - Validate() returned no errors",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-01",
+   "type": "Max +1",
+   "data": "101 characters",
+   "expected": "Rejected - message contains \"100 characters or fewer\"",
+   "actual": "REJECTED - Movie / Show Title must be 100 characters or fewer.",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-01",
+   "type": "Mid",
+   "data": "typical title \"Romeo and Juliet\"",
+   "expected": "Accepted - no validation errors",
+   "actual": "ACCEPTED - Validate() returned no errors",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-01",
+   "type": "Extreme Max",
+   "data": "5,000 characters",
+   "expected": "Rejected - message contains \"100 characters or fewer\"",
+   "actual": "REJECTED - Movie / Show Title must be 100 characters or fewer.",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-01",
+   "type": "Invalid data type",
+   "data": "number 12345 instead of text",
+   "expected": "Rejected - message contains \"must be text\"",
+   "actual": "REJECTED - Movie / Show Title must be text.",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-01",
+   "type": "Other tests",
+   "data": "spaces only (trims to 0)",
+   "expected": "Rejected - message contains \"at least 2 characters\"",
+   "actual": "REJECTED - Movie / Show Title must be at least 2 characters long.",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-01",
+   "type": "Other tests",
+   "data": "padded \"  Up  \" (trims to 2)",
+   "expected": "Accepted - no validation errors",
+   "actual": "ACCEPTED - Validate() returned no errors",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-01",
+   "type": "Other tests",
+   "data": "Danish letters \"Rødgrød på Scenen\"",
+   "expected": "Accepted - no validation errors",
+   "actual": "ACCEPTED - Validate() returned no errors",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-01",
+   "type": "Other tests",
+   "data": "apostrophe \"A Midsummer Night's Dream\"",
+   "expected": "Accepted - no validation errors",
+   "actual": "ACCEPTED - Validate() returned no errors",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-02",
+   "type": "Extreme Min",
+   "data": "0001-01-01 (real date, far too early)",
+   "expected": "Rejected - message contains \"between 2000-01-01 and 2100-12-31\"",
+   "actual": "REJECTED - Show Date must be between 2000-01-01 and 2100-12-31.",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-02",
+   "type": "Min -1",
+   "data": "1999-12-31",
+   "expected": "Rejected - message contains \"between 2000-01-01 and 2100-12-31\"",
+   "actual": "REJECTED - Show Date must be between 2000-01-01 and 2100-12-31.",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-02",
+   "type": "Min (Boundary)",
+   "data": "2000-01-01",
+   "expected": "Accepted - no validation errors",
+   "actual": "ACCEPTED - Validate() returned no errors",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-02",
+   "type": "Min +1",
+   "data": "2000-01-02",
+   "expected": "Accepted - no validation errors",
+   "actual": "ACCEPTED - Validate() returned no errors",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-02",
+   "type": "Max -1",
+   "data": "2100-12-30",
+   "expected": "Accepted - no validation errors",
+   "actual": "ACCEPTED - Validate() returned no errors",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-02",
+   "type": "Max (Boundary)",
+   "data": "2100-12-31",
+   "expected": "Accepted - no validation errors",
+   "actual": "ACCEPTED - Validate() returned no errors",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-02",
+   "type": "Max +1",
+   "data": "2101-01-01",
+   "expected": "Rejected - message contains \"between 2000-01-01 and 2100-12-31\"",
+   "actual": "REJECTED - Show Date must be between 2000-01-01 and 2100-12-31.",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-02",
+   "type": "Mid",
+   "data": "2026-12-25",
+   "expected": "Accepted - no validation errors",
+   "actual": "ACCEPTED - Validate() returned no errors",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-02",
+   "type": "Extreme Max",
+   "data": "9999-12-31",
+   "expected": "Rejected - message contains \"between 2000-01-01 and 2100-12-31\"",
+   "actual": "REJECTED - Show Date must be between 2000-01-01 and 2100-12-31.",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-02",
+   "type": "Invalid data type",
+   "data": "number 20261225 instead of text",
+   "expected": "Rejected - message contains \"valid Show Date\"",
+   "actual": "REJECTED - Please select a valid Show Date (YYYY-MM-DD).",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-02",
+   "type": "Other tests",
+   "data": "empty string",
+   "expected": "Rejected - message contains \"valid Show Date\"",
+   "actual": "REJECTED - Please select a valid Show Date (YYYY-MM-DD).",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-02",
+   "type": "Other tests",
+   "data": "wrong order 25-12-2026",
+   "expected": "Rejected - message contains \"valid Show Date\"",
+   "actual": "REJECTED - Please select a valid Show Date (YYYY-MM-DD).",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-02",
+   "type": "Other tests",
+   "data": "impossible day 2026-02-30",
+   "expected": "Rejected - message contains \"valid Show Date\"",
+   "actual": "REJECTED - Please select a valid Show Date (YYYY-MM-DD).",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-02",
+   "type": "Other tests",
+   "data": "impossible month 2026-13-01",
+   "expected": "Rejected - message contains \"valid Show Date\"",
+   "actual": "REJECTED - Please select a valid Show Date (YYYY-MM-DD).",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-02",
+   "type": "Other tests",
+   "data": "month zero 2026-00-10",
+   "expected": "Rejected - message contains \"valid Show Date\"",
+   "actual": "REJECTED - Please select a valid Show Date (YYYY-MM-DD).",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-02",
+   "type": "Other tests",
+   "data": "31 April 2026-04-31",
+   "expected": "Rejected - message contains \"valid Show Date\"",
+   "actual": "REJECTED - Please select a valid Show Date (YYYY-MM-DD).",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-02",
+   "type": "Other tests",
+   "data": "leap day 2028-02-29",
+   "expected": "Accepted - no validation errors",
+   "actual": "ACCEPTED - Validate() returned no errors",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-02",
+   "type": "Other tests",
+   "data": "not a leap year 2027-02-29",
+   "expected": "Rejected - message contains \"valid Show Date\"",
+   "actual": "REJECTED - Please select a valid Show Date (YYYY-MM-DD).",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-02",
+   "type": "Other tests",
+   "data": "no zero padding 2026-2-5",
+   "expected": "Rejected - message contains \"valid Show Date\"",
+   "actual": "REJECTED - Please select a valid Show Date (YYYY-MM-DD).",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-02",
+   "type": "Other tests",
+   "data": "SQL text after the date",
+   "expected": "Rejected - message contains \"valid Show Date\"",
+   "actual": "REJECTED - Please select a valid Show Date (YYYY-MM-DD).",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-03",
+   "type": "Extreme Min",
+   "data": "-1,000,000",
+   "expected": "Rejected - message contains \"between $0.01 and $10,000.00\"",
+   "actual": "REJECTED - Ticket Price must be between $0.01 and $10,000.00.",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-03",
+   "type": "Min -1",
+   "data": "0.00",
+   "expected": "Rejected - message contains \"between $0.01 and $10,000.00\"",
+   "actual": "REJECTED - Ticket Price must be between $0.01 and $10,000.00.",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-03",
+   "type": "Min (Boundary)",
+   "data": "0.01",
+   "expected": "Accepted - no validation errors",
+   "actual": "ACCEPTED - Validate() returned no errors",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-03",
+   "type": "Min +1",
+   "data": "0.02",
+   "expected": "Accepted - no validation errors",
+   "actual": "ACCEPTED - Validate() returned no errors",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-03",
+   "type": "Max -1",
+   "data": "9,999.99",
+   "expected": "Accepted - no validation errors",
+   "actual": "ACCEPTED - Validate() returned no errors",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-03",
+   "type": "Max (Boundary)",
+   "data": "10,000.00",
+   "expected": "Accepted - no validation errors",
+   "actual": "ACCEPTED - Validate() returned no errors",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-03",
+   "type": "Max +1",
+   "data": "10,000.01",
+   "expected": "Rejected - message contains \"between $0.01 and $10,000.00\"",
+   "actual": "REJECTED - Ticket Price must be between $0.01 and $10,000.00.",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-03",
+   "type": "Mid",
+   "data": "5,000.00",
+   "expected": "Accepted - no validation errors",
+   "actual": "ACCEPTED - Validate() returned no errors",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-03",
+   "type": "Extreme Max",
+   "data": "1,000,000,000,000",
+   "expected": "Rejected - message contains \"between $0.01 and $10,000.00\"",
+   "actual": "REJECTED - Ticket Price must be between $0.01 and $10,000.00.",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-03",
+   "type": "Invalid data type",
+   "data": "not a number (NaN)",
+   "expected": "Rejected - message contains \"must be a number\"",
+   "actual": "REJECTED - Ticket Price must be a number.",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-03",
+   "type": "Invalid data type",
+   "data": "text \"20\" instead of a number",
+   "expected": "Rejected - message contains \"must be a number\"",
+   "actual": "REJECTED - Ticket Price must be a number.",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-03",
+   "type": "Other tests",
+   "data": "Infinity",
+   "expected": "Rejected - message contains \"must be a number\"",
+   "actual": "REJECTED - Ticket Price must be a number.",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-03",
+   "type": "Other tests",
+   "data": "3 decimal places 20.555",
+   "expected": "Rejected - message contains \"at most 2 decimal places\"",
+   "actual": "REJECTED - Ticket Price can have at most 2 decimal places.",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-03",
+   "type": "Other tests",
+   "data": "typical price 19.99",
+   "expected": "Accepted - no validation errors",
+   "actual": "ACCEPTED - Validate() returned no errors",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-04",
+   "type": "Extreme Min",
+   "data": "-1,000,000",
+   "expected": "Rejected - message contains \"between 0 and 1,000\"",
+   "actual": "REJECTED - Available Seats must be between 0 and 1,000.",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-04",
+   "type": "Min -1",
+   "data": "-1",
+   "expected": "Rejected - message contains \"between 0 and 1,000\"",
+   "actual": "REJECTED - Available Seats must be between 0 and 1,000.",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-04",
+   "type": "Min (Boundary)",
+   "data": "0 (sold out)",
+   "expected": "Accepted - no validation errors",
+   "actual": "ACCEPTED - Validate() returned no errors",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-04",
+   "type": "Min +1",
+   "data": "1",
+   "expected": "Accepted - no validation errors",
+   "actual": "ACCEPTED - Validate() returned no errors",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-04",
+   "type": "Max -1",
+   "data": "999",
+   "expected": "Accepted - no validation errors",
+   "actual": "ACCEPTED - Validate() returned no errors",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-04",
+   "type": "Max (Boundary)",
+   "data": "1,000",
+   "expected": "Accepted - no validation errors",
+   "actual": "ACCEPTED - Validate() returned no errors",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-04",
+   "type": "Max +1",
+   "data": "1,001",
+   "expected": "Rejected - message contains \"between 0 and 1,000\"",
+   "actual": "REJECTED - Available Seats must be between 0 and 1,000.",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-04",
+   "type": "Mid",
+   "data": "500",
+   "expected": "Accepted - no validation errors",
+   "actual": "ACCEPTED - Validate() returned no errors",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-04",
+   "type": "Extreme Max",
+   "data": "1,000,000,000",
+   "expected": "Rejected - message contains \"between 0 and 1,000\"",
+   "actual": "REJECTED - Available Seats must be between 0 and 1,000.",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-04",
+   "type": "Invalid data type",
+   "data": "not a number (NaN)",
+   "expected": "Rejected - message contains \"whole number\"",
+   "actual": "REJECTED - Available Seats must be a whole number.",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-04",
+   "type": "Invalid data type",
+   "data": "text \"50\" instead of a number",
+   "expected": "Rejected - message contains \"whole number\"",
+   "actual": "REJECTED - Available Seats must be a whole number.",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-04",
+   "type": "Other tests",
+   "data": "decimal 12.5",
+   "expected": "Rejected - message contains \"whole number\"",
+   "actual": "REJECTED - Available Seats must be a whole number.",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-04",
+   "type": "Other tests",
+   "data": "Infinity",
+   "expected": "Rejected - message contains \"whole number\"",
+   "actual": "REJECTED - Available Seats must be a whole number.",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-05",
+   "type": "Min (Boundary)",
+   "data": "false (cancelled show)",
+   "expected": "Accepted - no validation errors",
+   "actual": "ACCEPTED - Validate() returned no errors",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-05",
+   "type": "Max (Boundary)",
+   "data": "true (live show)",
+   "expected": "Accepted - no validation errors",
+   "actual": "ACCEPTED - Validate() returned no errors",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-05",
+   "type": "Invalid data type",
+   "data": "text \"yes\"",
+   "expected": "Rejected - message contains \"true or false\"",
+   "actual": "REJECTED - Show status (IsActive) must be true or false.",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-05",
+   "type": "Invalid data type",
+   "data": "number 1",
+   "expected": "Rejected - message contains \"true or false\"",
+   "actual": "REJECTED - Show status (IsActive) must be true or false.",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-05",
+   "type": "Invalid data type",
+   "data": "null",
+   "expected": "Rejected - message contains \"true or false\"",
+   "actual": "REJECTED - Show status (IsActive) must be true or false.",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-06",
+   "type": "Mid",
+   "data": "bundled poster /posters/hamlet.svg",
+   "expected": "Accepted - no validation errors",
+   "actual": "ACCEPTED - Validate() returned no errors",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-06",
+   "type": "Mid",
+   "data": "uploaded poster /uploads/poster_123.jpg",
+   "expected": "Accepted - no validation errors",
+   "actual": "ACCEPTED - Validate() returned no errors",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-06",
+   "type": "Other tests",
+   "data": "path traversal /uploads/../../server.ts",
+   "expected": "Rejected - message contains \"Poster path is not valid\"",
+   "actual": "REJECTED - Poster path is not valid.",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-06",
+   "type": "Other tests",
+   "data": "external web address",
+   "expected": "Rejected - message contains \"Poster path is not valid\"",
+   "actual": "REJECTED - Poster path is not valid.",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-06",
+   "type": "Other tests",
+   "data": "javascript: address",
+   "expected": "Rejected - message contains \"Poster path is not valid\"",
+   "actual": "REJECTED - Poster path is not valid.",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-06",
+   "type": "Other tests",
+   "data": "file name with a space",
+   "expected": "Rejected - message contains \"Poster path is not valid\"",
+   "actual": "REJECTED - Poster path is not valid.",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-06",
+   "type": "Invalid data type",
+   "data": "number 42",
+   "expected": "Rejected - message contains \"Poster path is not valid\"",
+   "actual": "REJECTED - Poster path is not valid.",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-07",
+   "type": "Valid add",
+   "data": "title with extra spaces, 2027-06-15, 35.50, 120 seats",
+   "expected": "Saved with spaces trimmed and an ADD audit row",
+   "actual": "success=true; saved \"ZZTEST Hamlet Live\" on 2027-06-15; audit ADD: Scheduled \"ZZTEST Hamlet Live\" on 2027-06-15 ($35.50).",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-07",
+   "type": "All fields invalid",
+   "data": "title \"A\", date 2026-02-30, price 0, seats -1",
+   "expected": "Rejected with 4 messages; nothing inserted",
+   "actual": "success=false; Movie / Show Title must be at least 2 characters long. | Please select a valid Show Date (YYYY-MM-DD). | Ticket Price must be between $0.01 and $10,000.00. | Available Seats must be between 0 and 1,000.; rows 5 -> 5",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-07",
+   "type": "Duplicate",
+   "data": "same title in different letter case, same date",
+   "expected": "Rejected - already scheduled",
+   "actual": "success=false; \"zztest hamlet LIVE\" is already scheduled on 2027-06-15.",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-07",
+   "type": "Second performance",
+   "data": "same title, next day",
+   "expected": "Accepted",
+   "actual": "success=true",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-08",
+   "type": "Find existing show",
+   "data": "ID of a newly added show",
+   "expected": "Full record returned",
+   "actual": "\"ZZTEST Find Me\", 2027-06-15, price 25",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-08",
+   "type": "Find invalid IDs",
+   "data": "0, -1, 999999999, NaN, 1.5",
+   "expected": "null for every one",
+   "actual": "0: null; -1: null; 999999999: null; NaN: null; 1.5: null",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-08",
+   "type": "Valid update",
+   "data": "new date 2027-06-27, price 40, seats 80",
+   "expected": "Saved and UPDATE audited",
+   "actual": "success=true; date 2027-06-27, price 40, seats 80",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-08",
+   "type": "Invalid update",
+   "data": "every value wrong",
+   "expected": "Rejected; stored record unchanged",
+   "actual": "success=false; 5 errors; stored price still 40",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-08",
+   "type": "Update into a duplicate",
+   "data": "rename to another show's title and date",
+   "expected": "Rejected - already scheduled",
+   "actual": "success=false; \"ZZTEST Other Show\" is already scheduled on 2027-07-01.",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-08",
+   "type": "Update unknown show",
+   "data": "ID 987654321",
+   "expected": "\"Show not found.\" and no audit row",
+   "actual": "success=false; Show not found.; new audit rows: 0",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-09",
+   "type": "Cancel a live show",
+   "data": "DeactivateShow(id)",
+   "expected": "Hidden from audience, record kept",
+   "actual": "returned true; visible to audience: false; record kept: true",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-09",
+   "type": "Cancel twice",
+   "data": "DeactivateShow(id) again",
+   "expected": "No change, no extra audit row",
+   "actual": "returned false; new audit rows: 0",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-09",
+   "type": "Restore",
+   "data": "RestoreShow(id)",
+   "expected": "Visible again",
+   "actual": "returned true; visible to audience: true",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-09",
+   "type": "Audit history",
+   "data": "GetAuditLogs for this show",
+   "expected": "Newest first: RESTORE, CANCEL, ADD",
+   "actual": "RESTORE, CANCEL, ADD",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-09",
+   "type": "Unknown show",
+   "data": "cancel and restore ID 987654321",
+   "expected": "Both return false",
+   "actual": "cancel false; restore false",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-10",
+   "type": "Remove custom poster",
+   "data": "show with an uploaded poster",
+   "expected": "File deleted, default poster restored",
+   "actual": "returned true; poster now /posters/default-stage.svg; file still on disk: false",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-10",
+   "type": "Remove again",
+   "data": "poster is already the default",
+   "expected": "No change",
+   "actual": "returned false",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-11",
+   "type": "Default list",
+   "data": "no options (live shows by date)",
+   "expected": "Alpha, Bravo, Charlie, Delta, 100X WildXCard",
+   "actual": "Alpha, Bravo, Charlie, Delta, 100X WildXCard",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-11",
+   "type": "All statuses",
+   "data": "status = all",
+   "expected": "Alpha, Bravo, Charlie, Delta, 100% Wild_Card, 100X WildXCard",
+   "actual": "Alpha, Bravo, Charlie, Delta, 100% Wild_Card, 100X WildXCard",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-11",
+   "type": "Cancelled only",
+   "data": "status = inactive",
+   "expected": "100% Wild_Card",
+   "actual": "100% Wild_Card",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-11",
+   "type": "Now Showing",
+   "data": "today fixed at 2026-12-03",
+   "expected": "Bravo, Charlie",
+   "actual": "Bravo, Charlie",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-11",
+   "type": "Upcoming",
+   "data": "dates after 2027-01-02",
+   "expected": "Delta, 100X WildXCard",
+   "actual": "Delta, 100X WildXCard",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-11",
+   "type": "Seats available",
+   "data": "availableOnly = true",
+   "expected": "Alpha, Charlie, Delta, 100X WildXCard",
+   "actual": "Alpha, Charlie, Delta, 100X WildXCard",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-11",
+   "type": "Maximum price",
+   "data": "maxPrice = 20",
+   "expected": "Alpha, Charlie, 100X WildXCard",
+   "actual": "Alpha, Charlie, 100X WildXCard",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-11",
+   "type": "Sort low to high",
+   "data": "sortBy = price_asc",
+   "expected": "Alpha, 100X WildXCard, Charlie, Bravo, Delta",
+   "actual": "Alpha, 100X WildXCard, Charlie, Bravo, Delta",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-11",
+   "type": "Sort high to low",
+   "data": "sortBy = price_desc",
+   "expected": "Delta, Bravo, Charlie, 100X WildXCard, Alpha",
+   "actual": "Delta, Bravo, Charlie, 100X WildXCard, Alpha",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-11",
+   "type": "Find by ID",
+   "data": "showId of Charlie",
+   "expected": "Charlie",
+   "actual": "Charlie",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-11",
+   "type": "Search",
+   "data": "lower case \"zztest bravo\"",
+   "expected": "Bravo",
+   "actual": "Bravo",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-11",
+   "type": "Wildcards are literal",
+   "data": "search \"100% Wild_Card\"",
+   "expected": "100% Wild_Card",
+   "actual": "100% Wild_Card",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-11",
+   "type": "Combined filters",
+   "data": "upcoming + max price 20",
+   "expected": "100X WildXCard",
+   "actual": "100X WildXCard",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-11",
+   "type": "No match",
+   "data": "search \"ZZTEST Nothing\"",
+   "expected": "(none)",
+   "actual": "(none)",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-11",
+   "type": "Schedule boundaries",
+   "data": "yesterday, today, today+30, today+31 (today = 2026-12-03)",
+   "expected": "Ended, Now Showing, Now Showing, Upcoming",
+   "actual": "2026-12-02: Ended; 2026-12-03: Now Showing; 2027-01-02: Now Showing; 2027-01-03: Upcoming",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-12",
+   "type": "Statistics",
+   "data": "add 3 shows (2 live, 1 cancelled, 1 sold out)",
+   "expected": "total/live/cancelled/sold out/now/upcoming/seats change by 3/2/1/1/1/1/5",
+   "actual": "3/2/1/1/1/1/5",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-09",
+   "type": "Audit limit",
+   "data": "limits 0, -5 and 100000",
+   "expected": "1 row, 1 row, no more than 500",
+   "actual": "1 row, 1 row, 2 rows",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-12",
+   "type": "CSV header",
+   "data": "first line",
+   "expected": "The 7 column names",
+   "actual": "ShowID,ShowTitle,ShowDate,TicketPrice,AvailableSeats,Status,Schedule",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-12",
+   "type": "CSV special characters",
+   "data": "title with comma and quotes",
+   "expected": "Cell quoted, inner quotes doubled",
+   "actual": "1,\"Comma, \"\"Quote\"\" Title\",2026-12-25,25.00,10,Live,Now Showing",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-12",
+   "type": "CSV formula injection",
+   "data": "title starting with =",
+   "expected": "Apostrophe added so Excel shows text",
+   "actual": "2,\"'=HYPERLINK(\"\"http://evil\"\")\",2026-12-25,25.00,10,Cancelled,Now Showing",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-13",
+   "type": "SQL injection in title",
+   "data": "ZZTEST'; DROP TABLE tblShow; --",
+   "expected": "Stored as plain text; table survives",
+   "actual": "stored \"ZZTEST'; DROP TABLE tblShow; --\"; tblShow has 5 rows",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-13",
+   "type": "SQL injection in search",
+   "data": "' OR '1'='1",
+   "expected": "0 rows returned",
+   "actual": "0 rows",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-13",
+   "type": "SQL injection in search",
+   "data": "x' UNION SELECT * FROM tblStaff --",
+   "expected": "0 rows returned",
+   "actual": "0 rows",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-13",
+   "type": "Script injection (XSS)",
+   "data": "browse page",
+   "expected": "Shown as text, never run as a script",
+   "actual": "raw script present: false; escaped text present: true",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-13",
+   "type": "Script injection (XSS)",
+   "data": "details page",
+   "expected": "Shown as text, never run as a script",
+   "actual": "raw script present: false; escaped text present: true",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-13",
+   "type": "Script injection (XSS)",
+   "data": "admin page",
+   "expected": "Shown as text, never run as a script",
+   "actual": "raw script present: false; escaped text present: true",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-13",
+   "type": "Script injection (XSS)",
+   "data": "edit page",
+   "expected": "Shown as text, never run as a script",
+   "actual": "raw script present: false; escaped text present: true",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-13",
+   "type": "Template injection",
+   "data": "title containing {{ AUDIT_ROWS }}",
+   "expected": "Shown literally",
+   "actual": "literal text shown: true",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-14",
+   "type": "Correct login",
+   "data": "admin / boris123",
+   "expected": "Redirect to /admin with staff cookie",
+   "actual": "HTTP 303 -> /admin; staff_auth=true; Path=/; HttpOnly; SameSite=Lax",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-14",
+   "type": "Wrong password",
+   "data": "\"admin\" / \"wrong\"",
+   "expected": "Refused with message, no cookie",
+   "actual": "HTTP 200; error shown: true; cookie set: false",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-14",
+   "type": "Empty login",
+   "data": "\"\" / \"\"",
+   "expected": "Refused with message, no cookie",
+   "actual": "HTTP 200; error shown: true; cookie set: false",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-14",
+   "type": "SQL injection in login",
+   "data": "\"' OR 1=1 --\" / \"x\"",
+   "expected": "Refused with message, no cookie",
+   "actual": "HTTP 200; error shown: true; cookie set: false",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-14",
+   "type": "Logout",
+   "data": "handleLogout()",
+   "expected": "Cookie cleared, redirect to main menu",
+   "actual": "HTTP 303 -> /; staff_auth=; Path=/; Max-Age=0; SameSite=Lax",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-14",
+   "type": "Open /admin without login",
+   "data": "(no cookie)",
+   "expected": "Login page, no show data",
+   "actual": "refused",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-14",
+   "type": "Open /admin without login",
+   "data": "staff_auth=false",
+   "expected": "Login page, no show data",
+   "actual": "refused",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-14",
+   "type": "Open /admin without login",
+   "data": "xstaff_auth=true",
+   "expected": "Login page, no show data",
+   "actual": "refused",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-14",
+   "type": "Open /admin without login",
+   "data": "staff_auth=truex",
+   "expected": "Login page, no show data",
+   "actual": "refused",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-14",
+   "type": "Staff action without login",
+   "data": "add",
+   "expected": "Redirect to /login, data unchanged",
+   "actual": "HTTP 303 -> /login; show unchanged: true",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-14",
+   "type": "Staff action without login",
+   "data": "edit",
+   "expected": "Redirect to /login, data unchanged",
+   "actual": "HTTP 303 -> /login; show unchanged: true",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-14",
+   "type": "Staff action without login",
+   "data": "cancel",
+   "expected": "Redirect to /login, data unchanged",
+   "actual": "HTTP 303 -> /login; show unchanged: true",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-14",
+   "type": "Staff action without login",
+   "data": "delete",
+   "expected": "Redirect to /login, data unchanged",
+   "actual": "HTTP 303 -> /login; show unchanged: true",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-14",
+   "type": "Staff action without login",
+   "data": "CSV export",
+   "expected": "Redirect to /login, data unchanged",
+   "actual": "HTTP 303 -> /login; show unchanged: true",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-07",
+   "type": "Add form - invalid",
+   "data": "seats typed as 50abc",
+   "expected": "Error \"whole number\"; typed title kept",
+   "actual": "HTTP 200; Available Seats must be a whole number.",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-07",
+   "type": "Add form - invalid",
+   "data": "seats typed as 12.5",
+   "expected": "Error \"whole number\"; typed title kept",
+   "actual": "HTTP 200; Available Seats must be a whole number.",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-07",
+   "type": "Add form - invalid",
+   "data": "price left empty",
+   "expected": "Error \"must be a number\"; typed title kept",
+   "actual": "HTTP 200; Ticket Price must be a number.",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-07",
+   "type": "Add form - invalid",
+   "data": "date 2026-02-30",
+   "expected": "Error \"valid Show Date\"; typed title kept",
+   "actual": "HTTP 200; Please select a valid Show Date (YYYY-MM-DD).",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-07",
+   "type": "Add form - valid",
+   "data": "all fields correct",
+   "expected": "Saved; redirect to /admin",
+   "actual": "HTTP 303 -> /admin",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-07",
+   "type": "Add form - duplicate",
+   "data": "submit the same show again",
+   "expected": "Clear duplicate message",
+   "actual": "\"ZZTEST Form Show\" is already scheduled on 2027-06-25.",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-08",
+   "type": "Edit form - invalid",
+   "data": "price -4",
+   "expected": "Error shown; record unchanged",
+   "actual": "Ticket Price must be between $0.01 and $10,000.00.; stored price 25",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-08",
+   "type": "Edit form - valid",
+   "data": "price 30, seats 60",
+   "expected": "Saved; redirect to /admin",
+   "actual": "HTTP 303 -> /admin; stored price 30",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-12",
+   "type": "CSV download",
+   "data": "staff, search \"ZZTEST Form\"",
+   "expected": "CSV file with header + 1 show",
+   "actual": "text/csv; charset=utf-8; 2 lines",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-10",
+   "type": "Delete a live show",
+   "data": "show is still live",
+   "expected": "Refused - cancel first",
+   "actual": "success=false; Cancel the show before deleting it permanently.",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-10",
+   "type": "Delete a show with orders",
+   "data": "cancelled show with 1 ticket order",
+   "expected": "Refused with message on dashboard",
+   "actual": "This show has ticket orders, so it cannot be deleted.",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-10",
+   "type": "Delete a cancelled show",
+   "data": "no orders",
+   "expected": "Record removed and DELETE audited",
+   "actual": "success=true; FindByID -> null; audit DELETE",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-10",
+   "type": "Delete unknown show",
+   "data": "ID 987654321",
+   "expected": "\"Show not found.\"",
+   "actual": "Show not found.",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-17",
+   "type": "Book 2 seats",
+   "data": "seats A1, A2 on a 10-seat show",
+   "expected": "Order saved; seats 10 -> 8",
+   "actual": "ok=true; seats now 8",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-17",
+   "type": "Book too many",
+   "data": "9 seats when 8 remain",
+   "expected": "Refused; seats unchanged",
+   "actual": "ok=false; Only 8 seats left for this show.",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-17",
+   "type": "Book a cancelled show",
+   "data": "after DeactivateShow",
+   "expected": "Refused",
+   "actual": "ok=false; This show is no longer active for booking.",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-16",
+   "type": "Main menu",
+   "data": "GET /",
+   "expected": "Page loads with no unfilled markers",
+   "actual": "HTTP 200; unfilled markers: false",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-16",
+   "type": "Browse search",
+   "data": "search \"ZZTEST Page\"",
+   "expected": "Exactly 1 performance listed",
+   "actual": "1 performance listed: true",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-16",
+   "type": "Seat page uses the right show",
+   "data": "GET /show?id=32",
+   "expected": "Seat map receives this show's ID",
+   "actual": "page contains Number(\"32\"): true",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-16",
+   "type": "Unavailable show",
+   "data": "cancelled show, and id=abc",
+   "expected": "HTTP 404 for both",
+   "actual": "cancelled: HTTP 404; abc: HTTP 404",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-06",
+   "type": "Upload SVG",
+   "data": "SVG file",
+   "expected": "Refused (SVG can hold scripts)",
+   "actual": "Poster must be a valid image file (JPG, PNG, WEBP, or GIF).",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-06",
+   "type": "Upload too large",
+   "data": "PNG of 5 MB + 1 byte",
+   "expected": "Refused",
+   "actual": "Poster image must be 5 MB or smaller.",
+   "result": "PASS"
+  },
+  {
+   "log": "TL-06",
+   "type": "Upload PNG",
+   "data": "small PNG file",
+   "expected": "Saved in /uploads/",
+   "actual": "HTTP 303 -> /admin; /uploads/poster_1796302981326.png; file on disk: true",
+   "result": "PASS"
+  }
+ ]
+}

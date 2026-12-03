@@ -19,6 +19,7 @@
         <div class="container">
             <h1>Edit Show &amp; Poster (#{{ ID }})</h1>
             <div class="form-card">
+      <!-- Validation messages from clsShow.Validate() -->
       {{ ERROR_MSG }}
 
       <div style="margin-bottom:14px;">
@@ -31,7 +32,6 @@
 
       <form action="/api/edit-show" method="POST" enctype="multipart/form-data">
         <input type="hidden" name="id" value="{{ ID }}">
-        <input type="hidden" name="existingPoster" value="{{ POSTER_URL }}">
 
         <label>Movie / Show Title</label>
         <input type="text" name="title" value="{{ TITLE }}">

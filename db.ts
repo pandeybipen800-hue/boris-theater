@@ -2,11 +2,12 @@
 
 import { DB } from "https://deno.land/x/sqlite/mod.ts";
 
-export const db = new DB("theater.db");
+// "deno task test" passes --testdb so the tests use a separate database file
+export const db = new DB(Deno.args.includes("--testdb") ? "theater_test.db" : "theater.db");
 
 db.execute("PRAGMA foreign_keys = ON;");
 
-// 1. Show tables (Bipen)
+// 1. Show tables (Bipen): tblShow holds the performances, tblShowAudit records every change
 db.execute(`
   CREATE TABLE IF NOT EXISTS tblShow (
     ShowID INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -14,14 +15,14 @@ db.execute(`
     ShowDate TEXT NOT NULL,
     TicketPrice REAL NOT NULL DEFAULT 120.0,
     AvailableSeats INTEGER NOT NULL DEFAULT 60,
-    PosterPath TEXT DEFAULT '/publics/default-poster.jpg',
+    PosterPath TEXT NOT NULL DEFAULT '/posters/default-stage.svg',
     IsActive INTEGER NOT NULL DEFAULT 1
   );
 `);
 
 const showCols = [...db.query<[number, string]>("PRAGMA table_info(tblShow)")].map((c) => c[1]);
 if (!showCols.includes("PosterPath")) {
-  db.execute("ALTER TABLE tblShow ADD COLUMN PosterPath TEXT DEFAULT '/publics/default-poster.jpg';");
+  db.execute("ALTER TABLE tblShow ADD COLUMN PosterPath TEXT NOT NULL DEFAULT '/posters/default-stage.svg';");
 }
 if (!showCols.includes("IsActive")) {
   db.execute("ALTER TABLE tblShow ADD COLUMN IsActive INTEGER NOT NULL DEFAULT 1;");
@@ -32,10 +33,19 @@ db.execute(`
     AuditID INTEGER PRIMARY KEY AUTOINCREMENT,
     ShowID INTEGER,
     ActionType TEXT NOT NULL,
-    ActionDetails TEXT,
-    ActionDate TEXT DEFAULT CURRENT_TIMESTAMP
+    Details TEXT NOT NULL DEFAULT '',
+    CreatedAt TEXT NOT NULL DEFAULT ''
   );
 `);
+
+// Repairs an audit table that was created with the older column names
+const auditCols = [...db.query<[number, string]>("PRAGMA table_info(tblShowAudit)")].map((c) => c[1]);
+if (!auditCols.includes("Details")) {
+  db.execute("ALTER TABLE tblShowAudit ADD COLUMN Details TEXT NOT NULL DEFAULT '';");
+}
+if (!auditCols.includes("CreatedAt")) {
+  db.execute("ALTER TABLE tblShowAudit ADD COLUMN CreatedAt TEXT NOT NULL DEFAULT '';");
+}
 
 // 2. Customer table (Ranjit)
 db.execute(`
@@ -85,6 +95,22 @@ if (!orderCols.includes("SeatNumbers")) {
 }
 
 // Seed starter test data if tables are empty
+const [[showCount]] = db.query<[number]>("SELECT COUNT(*) FROM tblShow");
+if (showCount === 0) {
+  const seedShows: [string, string, number, number, string][] = [
+    ["Hamlet", "2026-12-12", 45, 120, "/posters/hamlet.svg"],
+    ["The Phantom of the Opera", "2026-12-20", 65, 15, "/posters/phantom.svg"],
+    ["Ramayana: Part 1", "2027-02-14", 58, 139, "/posters/ramayana.svg"],
+    ["Winter Comedy Night", "2027-03-05", 30, 0, "/posters/comedy.svg"],
+  ];
+  for (const show of seedShows) {
+    db.query(
+      "INSERT INTO tblShow (ShowTitle, ShowDate, TicketPrice, AvailableSeats, PosterPath, IsActive) VALUES (?, ?, ?, ?, ?, 1)",
+      show,
+    );
+  }
+}
+
 const nowStr = new Date().toISOString().slice(0, 19).replace("T", " ");
 
 const [[customerCount]] = db.query<[number]>("SELECT COUNT(*) FROM tblCustomer");
